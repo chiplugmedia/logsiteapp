@@ -1,16 +1,16 @@
 /**
- * Unified Secure Credential Storage for Emmmar Motors (Web & Native Mobile)
+ * Unified Secure Credential Storage for Logtek (Web & Native Mobile)
  * Protects session tokens, passkey tokens, and user credentials.
  */
 import { getAppPlatform, isCapacitorNative } from './webauthn';
 
-const TOKEN_KEY = 'emmmar_sec_token';
-const USER_KEY = 'emmmar_sec_user';
-const SESSION_META_KEY = 'emmmar_sec_meta';
+const TOKEN_KEY = 'logtek_sec_token';
+const USER_KEY = 'logtek_sec_user';
+const SESSION_META_KEY = 'logtek_sec_meta';
 
 // Legacy keys for backward-compatible migration
-const LEGACY_TOKEN_KEY = 'emmmar_token';
-const LEGACY_USER_KEY = 'emmmar_user';
+const LEGACY_TOKEN_KEY = 'logtek_token';
+const LEGACY_USER_KEY = 'logtek_user';
 
 export interface SessionMeta {
   sessionId?: string;
@@ -25,7 +25,7 @@ export interface SessionMeta {
  */
 function obfuscate(data: string): string {
   try {
-    const salt = (typeof window !== 'undefined' ? window.location.host : 'emmmar') + '_sec_2026';
+    const salt = (typeof window !== 'undefined' ? window.location.host : 'logtek') + '_sec_2026';
     let result = '';
     for (let i = 0; i < data.length; i++) {
       result += String.fromCharCode(data.charCodeAt(i) ^ salt.charCodeAt(i % salt.length));
@@ -39,7 +39,7 @@ function obfuscate(data: string): string {
 function deobfuscate(encoded: string): string | null {
   try {
     const raw = decodeURIComponent(atob(encoded));
-    const salt = (typeof window !== 'undefined' ? window.location.host : 'emmmar') + '_sec_2026';
+    const salt = (typeof window !== 'undefined' ? window.location.host : 'logtek') + '_sec_2026';
     let result = '';
     for (let i = 0; i < raw.length; i++) {
       result += String.fromCharCode(raw.charCodeAt(i) ^ salt.charCodeAt(i % salt.length));

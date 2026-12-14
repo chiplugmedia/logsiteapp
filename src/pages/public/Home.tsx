@@ -16,12 +16,12 @@ export const Home: React.FC = () => {
     const urlParams = new URLSearchParams(window.location.search);
     if (urlParams.get('mode') === 'app' || urlParams.get('app') === 'true') {
       try {
-        localStorage.setItem('emmmar_is_app', 'true');
+        localStorage.setItem('logtek_is_app', 'true');
       } catch {}
       return true;
     }
     try {
-      if (localStorage.getItem('emmmar_is_app') === 'true') return true;
+      if (localStorage.getItem('logtek_is_app') === 'true') return true;
     } catch {}
     const isCapacitor = Boolean((window as any).Capacitor?.isNativePlatform?.());
     const isStandalone = window.matchMedia?.('(display-mode: standalone)').matches || Boolean((navigator as any).standalone);

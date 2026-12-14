@@ -1160,7 +1160,7 @@ export const VirtualAccountsList: React.FC = () => {
                 </label>
                 <input
                   type="text"
-                  placeholder="e.g. EMMMARMOTORS/JOHN DOE"
+                  placeholder="e.g. LOGTEK/JOHN DOE"
                   value={newAccountData.accountname}
                   onChange={(e) =>
                     setNewAccountData({ ...newAccountData, accountname: e.target.value })

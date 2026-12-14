@@ -22,13 +22,13 @@ export const Login: React.FC = () => {
   const site = useSiteName();
   const [username, setUsername] = useState(() => {
     if (typeof window !== 'undefined') {
-      const isRemembered = localStorage.getItem('emmmar_remember_me') === '1';
+      const isRemembered = localStorage.getItem('logtek_remember_me') === '1';
       if (isRemembered) {
-        return localStorage.getItem('emmmar_remember_username') || '';
+        return localStorage.getItem('logtek_remember_username') || '';
       }
       return (
-        localStorage.getItem('emmmar_remember_username') ||
-        localStorage.getItem('emmmar_biometric_username') ||
+        localStorage.getItem('logtek_remember_username') ||
+        localStorage.getItem('logtek_biometric_username') ||
         ''
       );
     }
@@ -38,7 +38,7 @@ export const Login: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState<boolean>(() => {
     if (typeof window !== 'undefined') {
-      return localStorage.getItem('emmmar_remember_me') === '1';
+      return localStorage.getItem('logtek_remember_me') === '1';
     }
     return false;
   });
@@ -56,10 +56,10 @@ export const Login: React.FC = () => {
   useEffect(() => {
     setPageTitle('Log In');
     if (typeof window !== 'undefined') {
-      const isRemembered = localStorage.getItem('emmmar_remember_me') === '1';
+      const isRemembered = localStorage.getItem('logtek_remember_me') === '1';
       if (isRemembered) {
         setRememberMe(true);
-        const savedUser = localStorage.getItem('emmmar_remember_username');
+        const savedUser = localStorage.getItem('logtek_remember_username');
         if (savedUser && !username) {
           setUsername(savedUser);
         }
@@ -101,8 +101,8 @@ export const Login: React.FC = () => {
     const currentIdent =
       username.trim() ||
       (typeof window !== 'undefined'
-        ? localStorage.getItem('emmmar_remember_username') ||
-          localStorage.getItem('emmmar_biometric_username') ||
+        ? localStorage.getItem('logtek_remember_username') ||
+          localStorage.getItem('logtek_biometric_username') ||
           ''
         : '') ||
       undefined;
@@ -145,21 +145,21 @@ export const Login: React.FC = () => {
 
       if (typeof window !== 'undefined') {
         if (rememberMe) {
-          localStorage.setItem('emmmar_remember_me', '1');
-          localStorage.setItem('emmmar_remember_username', cleanUsername);
+          localStorage.setItem('logtek_remember_me', '1');
+          localStorage.setItem('logtek_remember_username', cleanUsername);
         } else {
-          localStorage.removeItem('emmmar_remember_me');
-          localStorage.removeItem('emmmar_remember_username');
+          localStorage.removeItem('logtek_remember_me');
+          localStorage.removeItem('logtek_remember_username');
         }
 
-        const currentToken = localStorage.getItem('emmmar_token');
+        const currentToken = localStorage.getItem('logtek_token');
         if (currentToken) {
-          localStorage.setItem('emmmar_biometric_token', currentToken);
+          localStorage.setItem('logtek_biometric_token', currentToken);
         }
         if (loggedInUser) {
-          localStorage.setItem('emmmar_biometric_user', JSON.stringify(loggedInUser));
-          localStorage.setItem('emmmar_biometric_username', cleanUsername);
-          localStorage.setItem('emmmar_native_biometric_enabled', 'true');
+          localStorage.setItem('logtek_biometric_user', JSON.stringify(loggedInUser));
+          localStorage.setItem('logtek_biometric_username', cleanUsername);
+          localStorage.setItem('logtek_native_biometric_enabled', 'true');
         }
       }
 

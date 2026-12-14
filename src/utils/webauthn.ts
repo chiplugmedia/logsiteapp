@@ -158,8 +158,8 @@ export async function registerBiometricDevice(deviceName?: string, password?: st
     try {
       await BiometricAuth.authenticate({
         reason: platform === 'ios'
-          ? 'Use Face ID or Touch ID to enable biometric login for Emmmar Motors'
-          : 'Verify your fingerprint or face to enable biometrics for Emmmar Motors',
+          ? 'Use Face ID or Touch ID to enable biometric login for Logtek'
+          : 'Verify your fingerprint or face to enable biometrics for Logtek',
         title: 'Enable Biometrics',
         subtitle: 'Authenticate using device biometric sensor',
         description: 'Your biometric data never leaves your device',
@@ -172,21 +172,21 @@ export async function registerBiometricDevice(deviceName?: string, password?: st
 
     // 2. Mark native biometric enabled on device & register in backend
     try {
-      localStorage.setItem('emmmar_native_biometric_enabled', 'true');
+      localStorage.setItem('logtek_native_biometric_enabled', 'true');
       const defaultName = platform === 'ios'
         ? 'iPhone (Face ID / Touch ID)'
         : 'Android Device (Fingerprint / Face)';
       const finalName = deviceName?.trim() || defaultName;
-      localStorage.setItem('emmmar_biometric_device_name', finalName);
+      localStorage.setItem('logtek_biometric_device_name', finalName);
 
       // Save user session for quick 1-touch login
-      const currentToken = localStorage.getItem('emmmar_token');
-      const currentUser = localStorage.getItem('emmmar_user');
+      const currentToken = localStorage.getItem('logtek_token');
+      const currentUser = localStorage.getItem('logtek_user');
       if (currentToken) {
-        localStorage.setItem('emmmar_biometric_token', currentToken);
+        localStorage.setItem('logtek_biometric_token', currentToken);
       }
       if (currentUser) {
-        localStorage.setItem('emmmar_biometric_user', currentUser);
+        localStorage.setItem('logtek_biometric_user', currentUser);
       }
 
       // Also register device record in backend so it shows up in registered passkeys table
@@ -257,10 +257,10 @@ export async function authenticateWithBiometrics(identifier?: string) {
     try {
       await BiometricAuth.authenticate({
         reason: platform === 'ios'
-          ? 'Scan Face ID or Touch ID to sign in to Emmmar Motors'
-          : 'Scan your fingerprint or face to sign in to Emmmar Motors',
+          ? 'Scan Face ID or Touch ID to sign in to Logtek'
+          : 'Scan your fingerprint or face to sign in to Logtek',
         title: 'Sign in with Biometrics',
-        subtitle: 'Emmmar Motors Security',
+        subtitle: 'Logtek Security',
         description: 'Verify your identity to access your wallet and dashboard',
         cancelTitle: 'Use Password Instead',
         allowDeviceCredential: true
@@ -271,15 +271,15 @@ export async function authenticateWithBiometrics(identifier?: string) {
 
     // 2. Hardware biometric passed!
     // Check for stored biometric token / user session
-    const bioToken = localStorage.getItem('emmmar_biometric_token') || localStorage.getItem('emmmar_token');
-    const bioUser = localStorage.getItem('emmmar_biometric_user') || localStorage.getItem('emmmar_user');
+    const bioToken = localStorage.getItem('logtek_biometric_token') || localStorage.getItem('logtek_token');
+    const bioUser = localStorage.getItem('logtek_biometric_user') || localStorage.getItem('logtek_user');
 
     if (bioToken) {
-      localStorage.setItem('emmmar_token', bioToken);
+      localStorage.setItem('logtek_token', bioToken);
       try {
         const meRes = await authService.getMe();
         if (meRes.data?.success && meRes.data?.user) {
-          localStorage.setItem('emmmar_user', JSON.stringify(meRes.data.user));
+          localStorage.setItem('logtek_user', JSON.stringify(meRes.data.user));
           return {
             success: true,
             user: meRes.data.user,
@@ -294,7 +294,7 @@ export async function authenticateWithBiometrics(identifier?: string) {
     if (bioUser) {
       try {
         const parsed = JSON.parse(bioUser);
-        if (bioToken) localStorage.setItem('emmmar_token', bioToken);
+        if (bioToken) localStorage.setItem('logtek_token', bioToken);
         return {
           success: true,
           user: parsed,
@@ -304,7 +304,7 @@ export async function authenticateWithBiometrics(identifier?: string) {
     }
 
     // If identifier is provided or stored, request login session from server
-    const targetIdent = identifier || localStorage.getItem('emmmar_remember_username') || localStorage.getItem('emmmar_biometric_username');
+    const targetIdent = identifier || localStorage.getItem('logtek_remember_username') || localStorage.getItem('logtek_biometric_username');
     if (targetIdent) {
       try {
         const optRes = await webauthnService.getLoginOptions(targetIdent);

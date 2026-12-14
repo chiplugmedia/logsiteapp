@@ -156,13 +156,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       if (typeof window !== 'undefined') {
         if (res.data?.token) {
-          localStorage.setItem('emmmar_biometric_token', res.data.token);
+          localStorage.setItem('logtek_biometric_token', res.data.token);
         }
-        localStorage.setItem('emmmar_biometric_user', JSON.stringify(normalizedUser));
+        localStorage.setItem('logtek_biometric_user', JSON.stringify(normalizedUser));
         if (normalizedUser.username) {
-          localStorage.setItem('emmmar_biometric_username', normalizedUser.username);
+          localStorage.setItem('logtek_biometric_username', normalizedUser.username);
         }
-        localStorage.setItem('emmmar_native_biometric_enabled', 'true');
+        localStorage.setItem('logtek_native_biometric_enabled', 'true');
       }
 
       return normalizedUser;

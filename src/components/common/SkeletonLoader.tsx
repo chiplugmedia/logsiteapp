@@ -7,7 +7,7 @@ export const SessionSkeleton: React.FC = () => (
     <div className="flex flex-col items-center justify-center space-y-4">
       <Loader2 className="w-10 h-10 animate-spin text-brand dark:text-brand" />
       <p className="text-sm font-semibold text-slate-600 dark:text-slate-300 tracking-wide">
-        Loading Emmmar Motors...
+        Loading Logtek...
       </p>
     </div>
   </div>

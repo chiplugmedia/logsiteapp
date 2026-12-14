@@ -95,7 +95,7 @@ export const Biometrics: React.FC = () => {
 
       // If running inside mobile app and native biometrics is active, guarantee this device is displayed
       const isNative = isCapacitorNative();
-      const nativeEnabled = typeof window !== 'undefined' && localStorage.getItem('emmmar_native_biometric_enabled') === 'true';
+      const nativeEnabled = typeof window !== 'undefined' && localStorage.getItem('logtek_native_biometric_enabled') === 'true';
 
       if (isNative && nativeEnabled) {
         const hasNative = fetched.some((d) =>
@@ -106,7 +106,7 @@ export const Biometrics: React.FC = () => {
         );
 
         if (!hasNative) {
-          const storedName = localStorage.getItem('emmmar_biometric_device_name') || 'Android Mobile App (Fingerprint / Face)';
+          const storedName = localStorage.getItem('logtek_biometric_device_name') || 'Android Mobile App (Fingerprint / Face)';
           fetched.unshift({
             id: -99,
             deviceName: `${storedName} (This Device)`,
@@ -120,8 +120,8 @@ export const Biometrics: React.FC = () => {
       setDevices(fetched);
     } catch (err: any) {
       console.warn('Failed to load registered passkeys:', err);
-      if (isCapacitorNative() && localStorage.getItem('emmmar_native_biometric_enabled') === 'true') {
-        const storedName = localStorage.getItem('emmmar_biometric_device_name') || 'Android Mobile App (Fingerprint / Face)';
+      if (isCapacitorNative() && localStorage.getItem('logtek_native_biometric_enabled') === 'true') {
+        const storedName = localStorage.getItem('logtek_biometric_device_name') || 'Android Mobile App (Fingerprint / Face)';
         setDevices([
           {
             id: -99,
@@ -151,7 +151,7 @@ export const Biometrics: React.FC = () => {
     fetchDevices();
   }, [fetchDevices]);
 
-  const isBiometricOn = devices.length > 0 || (typeof window !== 'undefined' && localStorage.getItem('emmmar_native_biometric_enabled') === 'true');
+  const isBiometricOn = devices.length > 0 || (typeof window !== 'undefined' && localStorage.getItem('logtek_native_biometric_enabled') === 'true');
 
   // Step 1: Verify Password on Same Page to Unlock the ON / OFF Toggle
   const handleVerifyPassword = async (e: React.FormEvent) => {
@@ -240,10 +240,10 @@ export const Biometrics: React.FC = () => {
           await webauthnService.removeDevice(device.id);
         }
         try {
-          localStorage.removeItem('emmmar_native_biometric_enabled');
-          localStorage.removeItem('emmmar_biometric_token');
-          localStorage.removeItem('emmmar_biometric_user');
-          localStorage.removeItem('emmmar_biometric_device_name');
+          localStorage.removeItem('logtek_native_biometric_enabled');
+          localStorage.removeItem('logtek_biometric_token');
+          localStorage.removeItem('logtek_biometric_user');
+          localStorage.removeItem('logtek_biometric_device_name');
         } catch {}
         setSuccessMsg('Biometric authentication has been turned OFF.');
         setConfirmModal((prev) => ({ ...prev, isOpen: false }));
@@ -283,20 +283,20 @@ export const Biometrics: React.FC = () => {
       try {
         if (confirmModal.targetDeviceId === -99) {
           try {
-            localStorage.removeItem('emmmar_native_biometric_enabled');
-            localStorage.removeItem('emmmar_biometric_token');
-            localStorage.removeItem('emmmar_biometric_user');
-            localStorage.removeItem('emmmar_biometric_device_name');
+            localStorage.removeItem('logtek_native_biometric_enabled');
+            localStorage.removeItem('logtek_biometric_token');
+            localStorage.removeItem('logtek_biometric_user');
+            localStorage.removeItem('logtek_biometric_device_name');
           } catch {}
           setSuccessMsg('Biometric authentication removed from this mobile device.');
         } else {
           const res = await webauthnService.removeDevice(confirmModal.targetDeviceId);
           if (isCapacitorNative()) {
             try {
-              localStorage.removeItem('emmmar_native_biometric_enabled');
-              localStorage.removeItem('emmmar_biometric_token');
-              localStorage.removeItem('emmmar_biometric_user');
-              localStorage.removeItem('emmmar_biometric_device_name');
+              localStorage.removeItem('logtek_native_biometric_enabled');
+              localStorage.removeItem('logtek_biometric_token');
+              localStorage.removeItem('logtek_biometric_user');
+              localStorage.removeItem('logtek_biometric_device_name');
             } catch {}
           }
           setSuccessMsg(res.data?.message || 'Registered device removed.');

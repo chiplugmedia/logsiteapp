@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'co.median.android.nmnlyyw',
-  appName: 'Emmmar Motors',
+  appName: 'Logtek',
   webDir: 'dist',
   server: {
     androidScheme: 'https',
