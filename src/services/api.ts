@@ -259,6 +259,14 @@ export const adminBankTransferService = {
   ignore: (id: number, note?: string) => api.post('/admin/bank-transfers', { action: 'ignore', id, note }),
 };
 
+/** Admin → Settings → Email: outgoing mail server (SMTP) */
+export const adminEmailSettingsService = {
+  get: () => api.get('/admin/email-settings'),
+  save: (data: { host: string; port: number | string; user: string; password?: string; clearPassword?: boolean; fromName: string; fromEmail: string }) =>
+    api.post('/admin/email-settings', data),
+  test: (to: string) => api.post('/admin/email-settings', { action: 'test', to }, { timeout: 60000 }),
+};
+
 export const adminAuthSettingsService = {
   get: () => api.get('/admin/auth-settings'),
   setEmailVerification: (on: boolean) => api.post('/admin/auth-settings', { emailVerification: on }),

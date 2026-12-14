@@ -6,6 +6,7 @@ import { setSiteName } from '../../components/brand/BrandLogo';
 import { ReferralSettingsCard } from '../../components/admin/ReferralSettingsCard';
 import { ManualDepositSettingsCard } from '../../components/admin/ManualDepositSettingsCard';
 import { EmailVerificationCard } from '../../components/admin/EmailVerificationCard';
+import { SmtpSettingsCard } from '../../components/admin/SmtpSettingsCard';
 import { PaymentGatewayCard } from '../../components/admin/PaymentGatewayCard';
 import { VirtualAccountCard } from '../../components/admin/VirtualAccountCard';import {
   Save,
@@ -23,7 +24,7 @@ import { VirtualAccountCard } from '../../components/admin/VirtualAccountCard';i
 export const SETTINGS_SECTIONS = [
   { key: 'referral', label: 'Referral Method', subtitle: 'How users earn from inviting others.' },
   { key: 'payment', label: 'Payment Gateway', subtitle: 'Bachs online payments, the Bachs virtual account and the manual (deposit slip) gateway.' },
-  { key: 'email', label: 'Email Settings', subtitle: 'Email verification for new registrations.' },
+  { key: 'email', label: 'Email Settings', subtitle: 'Mail server (SMTP) for every email the site sends, and email verification for new registrations.' },
   { key: 'site', label: 'Site Settings', subtitle: 'Logo, icon and site name.' },
   { key: 'personal', label: 'Personal Details', subtitle: 'Your admin name, email and phone.' },
 ] as const;
@@ -228,7 +229,8 @@ export const Settings: React.FC = () => {
         )}
 
         {section === 'email' && (
-          <div className="max-w-3xl">
+          <div className="grid max-w-3xl gap-6">
+            <SmtpSettingsCard />
             <EmailVerificationCard />
           </div>
         )}
