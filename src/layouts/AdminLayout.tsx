@@ -153,7 +153,7 @@ export const AdminLayout: React.FC = () => {
   useEffect(() => {
     const path = location.pathname;
     if (path.startsWith('/admin/deposits') || path.startsWith('/admin/manual-deposits')) setDepositsOpen(true);
-    if (path.startsWith('/admin/users')) setUsersOpen(true);
+    if (path.startsWith('/admin/users') || path.startsWith('/admin/admins')) setUsersOpen(true);
     if (path.startsWith('/admin/codedfone') || path.startsWith('/admin/service-provider') || path.startsWith('/admin/buy-accounts')) setProviderOpen(true);
   }, [location.pathname]);
 
@@ -239,6 +239,7 @@ export const AdminLayout: React.FC = () => {
     if (pathname.startsWith('/admin/bills')) return 'Bills Orders';
     if (pathname.startsWith('/admin/support')) return 'Support Tickets';
     if (pathname.startsWith('/admin/users')) return 'Users Management';
+    if (pathname.startsWith('/admin/admins')) return 'Admins';
     if (pathname.startsWith('/admin/edit-user')) return 'User Profile';
     if (pathname.startsWith('/admin/settings')) return 'System Settings';
     if (pathname.startsWith('/admin/broadcast')) return 'Broadcast Announcements';
@@ -504,6 +505,12 @@ export const AdminLayout: React.FC = () => {
                     )}
                   >
                     Banned Users
+                  </Link>
+                  <Link
+                    to="/admin/admins"
+                    className={sublinkClass(isRouteActive('/admin/admins'))}
+                  >
+                    Admins
                   </Link>
                 </div>
               )}

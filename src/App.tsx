@@ -56,6 +56,7 @@ import { ManualDeposits } from './pages/admin/ManualDeposits';
 import { AdminLayout } from './layouts/AdminLayout';
 import { AdminOverview } from './pages/admin/AdminOverview';
 import { UsersList } from './pages/admin/UsersList';
+import { Admins } from './pages/admin/Admins';
 import { EditUser } from './pages/admin/EditUser';
 import { UsersOrders } from './pages/admin/UsersOrders';
 import { BillPayments } from './pages/admin/BillPayments';
@@ -172,6 +173,7 @@ export const App: React.FC = () => {
               <Route index element={<AdminOverview />} />
               <Route path="analytics" element={<AdminAnalytics />} />
               <Route path="users" element={<UsersList />} />
+              <Route path="admins" element={<Admins />} />
               <Route path="edit-user" element={<EditUser />} />
               <Route path="edit-user/:code" element={<EditUser />} />
               <Route path="orders" element={<UsersOrders />} />
