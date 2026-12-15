@@ -44,9 +44,6 @@ import {
   Copy,
   Package,
   Tag,
-  Eye,
-  ExternalLink,
-  ListChecks,
 } from 'lucide-react';
 import { InsufficientFundsModal, isInsufficientError } from '../../components/dashboard/ServiceKit';
 
@@ -159,24 +156,6 @@ export const BuyAccount: React.FC = () => {
   }, [all, platform, query, sort, inStockOnly]);
 
   useEffect(() => setLimit(PAGE), [platform, query, sort, inStockOnly]);
-
-  // "Select Account / Number": pick an account and how many, preview it, then pay
-  const [pickId, setPickId] = useState('');
-  const [pickQty, setPickQty] = useState(1);
-  const pickable = useMemo(
-    () => [...all].filter((l) => stockCount(l) > 0).sort((a, b) => a.category.localeCompare(b.category) || a.price - b.price),
-    [all]
-  );
-  const pickGroups = useMemo(() => {
-    const m = new Map<string, Listing[]>();
-    for (const l of pickable) m.set(l.category || platformName(l.platform), [...(m.get(l.category || platformName(l.platform)) || []), l]);
-    return Array.from(m.entries());
-  }, [pickable]);
-  const picked = pickable.find((l) => l.id === pickId) || null;
-  const pickMax = picked ? maxQty(picked) : 1;
-  useEffect(() => {
-    if (picked) setPickQty((q) => Math.min(pickMax, Math.max(picked.min, q)));
-  }, [pickId, pickMax]);
 
   const openBuy = (l: Listing, q?: number) => {
     setSelected(l);
@@ -435,140 +414,6 @@ export const BuyAccount: React.FC = () => {
 
         {/* ============ SIDE ============ */}
         <aside className="space-y-5 lg:sticky lg:top-24">
-          {/* ============ SELECT ACCOUNT / NUMBER ============ */}
-          <section className={`${card} dx-reveal p-5`} style={{ ['--d' as any]: '200ms' }}>
-            <div className="mb-4 flex items-center justify-between gap-2">
-              <h2 className="flex items-center gap-2 font-bold text-zinc-900 dark:text-white">
-                <ListChecks className="h-4 w-4 text-brand" /> Select Account / Number
-              </h2>
-              <a
-                href="/services/accounts"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex shrink-0 items-center gap-1 text-[11px] font-bold text-brand underline-offset-2 hover:underline"
-                title="Open the public accounts page in a new tab"
-              >
-                <Eye className="h-3.5 w-3.5" /> Public preview <ExternalLink className="h-3 w-3" />
-              </a>
-            </div>
-
-            <label className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400" htmlFor="pick-account">
-              Account
-            </label>
-            <select
-              id="pick-account"
-              value={pickId}
-              onChange={(e) => setPickId(e.target.value)}
-              disabled={listings === null || pickable.length === 0}
-              className="w-full rounded-2xl border border-zinc-200 dark:border-white/[0.08] bg-white dark:bg-[#111113] px-3.5 py-3 text-sm font-semibold text-zinc-900 dark:text-white outline-none focus:border-brand disabled:opacity-60"
-            >
-              <option value="">{listings === null ? 'Loading accounts…' : pickable.length ? 'Choose an account' : 'No accounts in stock'}</option>
-              {pickGroups.map(([group, items]) => (
-                <optgroup key={group} label={group}>
-                  {items.map((l) => (
-                    <option key={l.id} value={l.id}>
-                      {l.title} · {formatNaira(l.price)}
-                    </option>
-                  ))}
-                </optgroup>
-              ))}
-            </select>
-
-            <label className="mb-1 mt-3 block text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400" htmlFor="pick-qty">
-              Number of accounts
-            </label>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setPickQty((q) => Math.max(picked?.min ?? 1, q - 1))}
-                disabled={!picked || pickQty <= (picked?.min ?? 1)}
-                aria-label="Fewer"
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-zinc-200 dark:border-white/10 text-zinc-700 dark:text-zinc-200 active:scale-90 disabled:opacity-40"
-              >
-                <Minus className="h-4 w-4" />
-              </button>
-              <input
-                id="pick-qty"
-                type="number"
-                inputMode="numeric"
-                min={picked?.min ?? 1}
-                max={pickMax}
-                value={pickQty}
-                disabled={!picked}
-                onChange={(e) => {
-                  const n = Math.floor(Number(e.target.value) || 0);
-                  setPickQty(Math.min(pickMax, Math.max(picked?.min ?? 1, n)));
-                }}
-                className="w-full rounded-xl border border-zinc-200 dark:border-white/[0.08] bg-white dark:bg-white/[0.03] py-2.5 text-center text-base font-extrabold tabular-nums text-zinc-900 dark:text-white outline-none focus:border-brand disabled:opacity-60"
-              />
-              <button
-                type="button"
-                onClick={() => setPickQty((q) => Math.min(pickMax, q + 1))}
-                disabled={!picked || pickQty >= pickMax}
-                aria-label="More"
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-zinc-200 dark:border-white/10 text-zinc-700 dark:text-zinc-200 active:scale-90 disabled:opacity-40"
-              >
-                <Plus className="h-4 w-4" />
-              </button>
-            </div>
-            {picked && (
-              <p className="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400">
-                {picked.min > 1 ? `Min ${picked.min} · ` : ''}Max {pickMax} right now
-              </p>
-            )}
-
-            {/* preview of the chosen account */}
-            {picked ? (
-              <div className="dx-reveal mt-4 overflow-hidden rounded-2xl border border-zinc-200 dark:border-white/10">
-                <div className="h-1.5" style={{ background: platformBg(picked.platform) }} />
-                <div className="p-3.5">
-                  <div className="flex items-start gap-2.5">
-                    <PlatformIcon id={picked.platform} size="sm" fallback={ShoppingBag} className="shrink-0" />
-                    <div className="min-w-0">
-                      <p className="truncate text-[10px] font-bold uppercase tracking-[0.1em]" style={{ color: platformColor(picked.platform) }}>
-                        {picked.category || platformName(picked.platform)}
-                      </p>
-                      <p className="text-sm font-bold leading-snug text-zinc-900 dark:text-white">{picked.title}</p>
-                    </div>
-                  </div>
-                  {picked.description && picked.description !== picked.fullName && (
-                    <p className="mt-2 line-clamp-4 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">{picked.description}</p>
-                  )}
-                  {picked.features.length > 0 && (
-                    <div className="mt-2 flex flex-wrap gap-1">
-                      {picked.features.map((f, i) => (
-                        <span key={i} className="rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-semibold text-zinc-700 dark:bg-white/[0.06] dark:text-zinc-300">
-                          {f.label}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                  <dl className="mt-3 space-y-1.5 border-t border-zinc-100 pt-3 text-xs dark:border-white/[0.06]">
-                    <div className="flex justify-between"><dt className="text-zinc-500 dark:text-zinc-400">Price each</dt><dd className="font-semibold text-zinc-900 dark:text-white">{formatNaira(picked.price)}</dd></div>
-                    <div className="flex justify-between"><dt className="text-zinc-500 dark:text-zinc-400">In stock</dt><dd className="font-semibold text-zinc-900 dark:text-white">{stockCount(picked).toLocaleString()}</dd></div>
-                    <div className="flex items-center justify-between">
-                      <dt className="font-semibold text-zinc-900 dark:text-white">Total ({pickQty})</dt>
-                      <dd className="text-base font-extrabold tabular-nums text-zinc-900 dark:text-white">{formatNaira(picked.price * pickQty)}</dd>
-                    </div>
-                  </dl>
-                </div>
-              </div>
-            ) : (
-              <p className="mt-4 rounded-2xl bg-zinc-50 p-3 text-xs text-zinc-500 dark:bg-white/[0.03] dark:text-zinc-400">
-                Choose an account to see its details, stock and total before you pay.
-              </p>
-            )}
-
-            <button
-              type="button"
-              disabled={!picked}
-              onClick={() => picked && openBuy(picked, pickQty)}
-              className="dx-btn-glow mt-4 flex w-full items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-bold transition-transform active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <ShoppingBag className="h-4 w-4" /> {picked ? `Continue · ${formatNaira(picked.price * pickQty)}` : 'Continue'}
-            </button>
-          </section>
-
           <section className={`${card} dx-reveal p-5`} style={{ ['--d' as any]: '260ms' }}>
             <h2 className="mb-4 font-bold text-zinc-900 dark:text-white">How delivery works</h2>
             <ol className="relative space-y-4">
