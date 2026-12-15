@@ -14,7 +14,7 @@ import {
   ChevronRight,
   History,
   Save,
-  Pencil,
+  Loader2,
   Ban,
   Eye,
   EyeOff,
@@ -95,7 +95,9 @@ export const BuyAccounts: React.FC = () => {
   const [page, setPage] = useState(1);
   const [list, setList] = useState<any>({ items: [], total: 0, pages: 1, categories: [] });
   const [listLoading, setListLoading] = useState(false);
-  const [editing, setEditing] = useState<{ sku: string; value: string } | null>(null);
+  // Sell-price boxes being typed in, by sku (saved on Enter / Save)
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const [savingSku, setSavingSku] = useState<string | null>(null);
   const [openCreds, setOpenCreds] = useState<number | null>(null);
 
   const s = overview?.settings;
@@ -165,7 +167,7 @@ export const BuyAccounts: React.FC = () => {
     setSearch('');
     setStatus('all');
     setCategory('');
-    setEditing(null);
+    setDrafts({});
   };
 
   /* ---------------- connection ---------------- */
@@ -294,12 +296,20 @@ export const BuyAccounts: React.FC = () => {
   };
 
   const savePrice = async (row: any, value: string | null) => {
+    setSavingSku(row.sku);
     try {
-      await adminService.codedfoneAction({ action: 'setPrice', type: 'logs', id: row.sku, price: value === '' ? null : value });
-      setEditing(null);
+      const res = await adminService.codedfoneAction({ action: 'setPrice', type: 'logs', id: row.sku, price: value === '' ? null : value });
+      setDrafts((d) => {
+        const n = { ...d };
+        delete n[row.sku];
+        return n;
+      });
+      notify('ok', res.data?.message || 'Price saved.');
       loadList();
     } catch (e: any) {
       notify('err', e.message);
+    } finally {
+      setSavingSku(null);
     }
   };
 
@@ -325,52 +335,76 @@ export const BuyAccounts: React.FC = () => {
     }
   };
 
+  /** What users pay: your own price if set, else Sujan cost + markup */
+  const sellOf = (row: any) => Number(row.custom_price ?? row.price ?? 0);
+
   const priceCell = (row: any) => {
-    const custom = row.custom_price;
-    if (editing && editing.sku === row.sku) {
-      return (
-        <div className="flex items-center gap-1.5">
-          <input
-            autoFocus
-            type="number"
-            min={0}
-            value={editing.value}
-            onChange={(e) => setEditing({ sku: row.sku, value: e.target.value })}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') savePrice(row, editing.value);
-              if (e.key === 'Escape') setEditing(null);
-            }}
-            className="w-24 rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs dark:border-white/15 dark:bg-white/5"
-            placeholder={String(row.price ?? '')}
-          />
-          <button type="button" onClick={() => savePrice(row, editing.value)} className="rounded-lg bg-brand p-1.5 text-white" aria-label="Save price">
-            <Save className="h-3 w-3" />
-          </button>
-          <button type="button" onClick={() => setEditing(null)} className="rounded-lg border border-slate-200 p-1.5 dark:border-white/10" aria-label="Cancel">
-            <X className="h-3 w-3" />
-          </button>
-        </div>
-      );
-    }
+    const custom = row.custom_price !== null && row.custom_price !== undefined;
+    const draft = drafts[row.sku];
+    const value = draft ?? String(sellOf(row) || '');
+    const changed = draft !== undefined && draft !== '' && Number(draft) !== sellOf(row);
+    const below = Number(value) > 0 && Number(value) < Number(row.cost);
     return (
-      <div className="flex items-center gap-2">
-        <span className={`font-bold ${custom !== null && custom !== undefined ? 'text-amber-600 dark:text-amber-400' : 'text-slate-900 dark:text-white'}`}>
-          {naira(custom ?? row.price)}
-        </span>
-        {custom !== null && custom !== undefined && (
-          <button type="button" onClick={() => savePrice(row, null)} className="text-[10px] font-semibold text-slate-400 underline" title="Use markup price">
-            reset
-          </button>
-        )}
-        <button
-          type="button"
-          onClick={() => setEditing({ sku: row.sku, value: String(custom ?? row.price ?? '') })}
-          className="rounded-md p-1 text-slate-400"
-          aria-label="Set custom price"
-        >
-          <Pencil className="h-3 w-3" />
-        </button>
+      <div className="min-w-[150px]">
+        <div className="flex items-center gap-1.5">
+          <div className={`flex items-center rounded-lg border bg-white px-2 dark:bg-white/5 ${below ? 'border-rose-400' : changed ? 'border-brand' : 'border-slate-300 dark:border-white/15'}`}>
+            <span className="text-xs text-slate-400">₦</span>
+            <input
+              type="number"
+              min={0}
+              step="1"
+              inputMode="decimal"
+              value={value}
+              onChange={(e) => setDrafts((d) => ({ ...d, [row.sku]: e.target.value }))}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && changed) savePrice(row, draft!);
+                if (e.key === 'Escape') setDrafts((d) => { const n = { ...d }; delete n[row.sku]; return n; });
+              }}
+              aria-label={`Sell price for ${row.name}`}
+              className={`w-20 bg-transparent py-1 pl-1 text-xs font-bold outline-none ${custom ? 'text-amber-600 dark:text-amber-400' : 'text-slate-900 dark:text-white'}`}
+            />
+          </div>
+          {changed && (
+            <button
+              type="button"
+              disabled={savingSku === row.sku}
+              onClick={() => savePrice(row, draft!)}
+              className="rounded-lg bg-brand p-1.5 text-white disabled:opacity-50"
+              aria-label="Save price"
+            >
+              {savingSku === row.sku ? <Loader2 className="h-3 w-3 animate-spin" /> : <Save className="h-3 w-3" />}
+            </button>
+          )}
+        </div>
+        <p className="mt-0.5 text-[10px] text-slate-400">
+          {below ? (
+            <span className="font-semibold text-rose-500">Below Sujan cost</span>
+          ) : custom ? (
+            <>
+              Your price ·{' '}
+              <button type="button" onClick={() => savePrice(row, null)} className="font-semibold underline" title={`Go back to cost + markup (${naira(row.price)})`}>
+                use markup
+              </button>
+            </>
+          ) : (
+            'Cost + markup'
+          )}
+        </p>
       </div>
+    );
+  };
+
+  const profitCell = (row: any) => {
+    const sell = Number(drafts[row.sku] ?? sellOf(row));
+    const cost = Number(row.cost || 0);
+    const profit = sell - cost;
+    const pct = cost > 0 ? (profit / cost) * 100 : null;
+    return (
+      <span className={`text-xs font-bold ${profit < 0 ? 'text-rose-500' : profit > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400'}`}>
+        {profit < 0 ? '−' : ''}
+        {naira(Math.abs(profit))}
+        {pct !== null && <span className="block text-[10px] font-semibold opacity-75">{pct.toFixed(0)}%</span>}
+      </span>
     );
   };
 
@@ -666,13 +700,13 @@ export const BuyAccounts: React.FC = () => {
           )}
 
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[680px] text-left text-sm">
+            <table className="w-full min-w-[760px] text-left text-sm">
               <thead>
                 <tr className="border-b border-slate-200 text-[10px] uppercase tracking-widest text-slate-500 dark:border-white/5 dark:text-slate-400">
                   {tab === 'products' ? (
                     <>
                       <th className="py-2 pr-3">Product</th><th className="py-2 pr-3">Category</th><th className="py-2 pr-3">Sujan cost</th>
-                      <th className="py-2 pr-3">Sell price</th><th className="py-2 pr-3">Stock</th><th className="py-2 text-right">Enabled</th>
+                      <th className="py-2 pr-3">Sell price</th><th className="py-2 pr-3">Profit</th><th className="py-2 pr-3">Stock</th><th className="py-2 text-right">Enabled</th>
                     </>
                   ) : (
                     <>
@@ -685,7 +719,7 @@ export const BuyAccounts: React.FC = () => {
               <tbody className={listLoading ? 'opacity-50' : ''}>
                 {list.items.length === 0 && (
                   <tr>
-                    <td colSpan={6} className="py-10 text-center text-sm text-slate-500 dark:text-slate-400">
+                    <td colSpan={tab === 'products' ? 7 : 6} className="py-10 text-center text-sm text-slate-500 dark:text-slate-400">
                       {listLoading
                         ? 'Loading…'
                         : tab === 'orders'
@@ -712,6 +746,7 @@ export const BuyAccounts: React.FC = () => {
                         <td className="py-2.5 pr-3 text-slate-600 dark:text-slate-300">{row.category}</td>
                         <td className="py-2.5 pr-3 text-slate-500">{naira(row.cost)}</td>
                         <td className="py-2.5 pr-3">{priceCell(row)}</td>
+                        <td className="py-2.5 pr-3">{profitCell(row)}</td>
                         <td className="py-2.5 pr-3">
                           {Number(row.in_stock) ? (
                             <span className="text-emerald-600 dark:text-emerald-400">{Number(row.stock) === -1 ? 'Available' : Number(row.stock).toLocaleString()}</span>
