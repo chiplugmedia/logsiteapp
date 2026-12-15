@@ -76,6 +76,10 @@ export const BuyAccounts: React.FC = () => {
   // connection form
   const [keyInput, setKeyInput] = useState('');
   const [markup, setMarkup] = useState<string>('');
+  // which Sujan product field is the price ('' = detect automatically)
+  const [priceField, setPriceField] = useState('');
+  const [preview, setPreview] = useState<{ sample: any[]; fields: { path: string; example: string }[]; detected: string | null } | null>(null);
+  const [previewing, setPreviewing] = useState(false);
   const [showKey, setShowKey] = useState(false);
   const [revealing, setRevealing] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -112,6 +116,7 @@ export const BuyAccounts: React.FC = () => {
       const d = res.data?.data || res.data;
       setOverview(d);
       setMarkup(String(d.settings.logs_markup ?? ''));
+      setPriceField(String(d.settings.logs_price_field || ''));
       return d;
     } catch (e: any) {
       notify('err', e.message || 'Failed to load Buy Accounts settings.');
@@ -181,7 +186,7 @@ export const BuyAccounts: React.FC = () => {
     }
     setSaving(true);
     try {
-      const body: any = { action: 'saveSettings', logs_markup: markup };
+      const body: any = { action: 'saveSettings', logs_markup: markup, logs_price_field: priceField };
       if (typed) body.logs_api_key = typed;
       const res = await adminService.codedfoneAction(body);
       const check = res.data?.data?.keyCheck ?? res.data?.keyCheck;
@@ -292,6 +297,20 @@ export const BuyAccounts: React.FC = () => {
       loadList();
     } catch (e: any) {
       notify('err', e.message);
+    }
+  };
+
+  /** Ask Sujan for a few products and show exactly what comes back */
+  const loadPreview = async () => {
+    setPreviewing(true);
+    try {
+      const res = await adminService.codedfoneAction({ action: 'previewLogs' });
+      setPreview(res.data?.preview || null);
+      if (!res.data?.preview?.sample?.length) notify('err', 'Sujan returned no products.');
+    } catch (e: any) {
+      notify('err', e.message || 'Could not reach Sujan Department.');
+    } finally {
+      setPreviewing(false);
     }
   };
 
@@ -585,6 +604,38 @@ export const BuyAccounts: React.FC = () => {
                 Sell price = Sujan cost + markup. Custom prices set below are kept.
               </p>
             </div>
+          </div>
+
+          {/* Where the Sujan cost comes from in Sujan's product list */}
+          <div className="rounded-xl border border-dashed border-slate-300 p-3 dark:border-white/15">
+            <div className="flex flex-wrap items-end gap-3">
+              <div className="min-w-[200px] flex-1">
+                <label className={label}>Sujan price field</label>
+                <select className={input} value={priceField} onChange={(e) => setPriceField(e.target.value)}>
+                  <option value="">Detect automatically{preview?.detected ? ` (found “${preview.detected}”)` : ''}</option>
+                  {priceField && !preview?.fields.some((f) => f.path === priceField) && <option value={priceField}>{priceField}</option>}
+                  {preview?.fields.map((f) => (
+                    <option key={f.path} value={f.path}>
+                      {f.path} (e.g. {f.example})
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <button type="button" onClick={loadPreview} disabled={previewing || !savedKey} className={btnGhost}>
+                <Eye className="h-4 w-4" /> {previewing ? 'Asking Sujan…' : 'Check Sujan’s response'}
+              </button>
+            </div>
+            <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+              Click <b>Check Sujan’s response</b> to see the first products exactly as Sujan sends them, pick the field that is the price, save, then <b>Sync products</b>.
+            </p>
+            {preview && preview.sample.length > 0 && (
+              <pre className="mt-3 max-h-64 overflow-auto rounded-lg bg-slate-950 p-3 text-[11px] leading-relaxed text-slate-100">
+                {JSON.stringify(preview.sample, null, 2)}
+              </pre>
+            )}
+            {preview && preview.sample.length > 0 && preview.fields.length === 0 && (
+              <p className="mt-2 text-xs font-semibold text-rose-500">No field in these products looks like a price. Sujan may not send prices in this list: check with them.</p>
+            )}
           </div>
 
           <div className="flex justify-end">
