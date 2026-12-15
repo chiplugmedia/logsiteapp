@@ -19,6 +19,7 @@ import { VirtualAccountCard } from '../../components/admin/VirtualAccountCard';i
   Mail,
   Phone,
   Headphones,
+  Send,
 } from 'lucide-react';
 
 /** Admin → Settings is split into one page per section: /admin/settings/<section> */
@@ -270,22 +271,25 @@ export const Settings: React.FC = () => {
                 </div>
               </div>
 
-              {/* Customer Service 1 */}
+              {/* Customer Service 1: Telegram support link (floating Telegram button on the site) */}
               <div>
                 <label className="block text-[10px] text-slate-500 dark:text-text-secondary uppercase font-bold tracking-widest mb-1.5">
-                  Customer Support 1
+                  Customer Support 1 · Telegram link
                 </label>
                 <div className="relative">
-                  <Headphones className="text-slate-400 dark:text-text-secondary/50 absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4" />
+                  <Send className="text-slate-400 dark:text-text-secondary/50 absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4" />
                   <input
                     type="text"
                     name="sitetag"
-                    placeholder="support@example.com"
+                    placeholder="https://t.me/yoursupport"
                     value={siteForm.sitetag}
                     onChange={(e) => setSiteForm({ ...siteForm, sitetag: e.target.value })}
                     className="w-full bg-slate-50 dark:bg-[#27272a] border border-slate-200 dark:border-white/10 rounded-xl py-3 pl-11 pr-4 text-slate-900 dark:text-white text-sm font-medium focus:ring-1 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all placeholder:text-slate-400 dark:placeholder:text-text-secondary/30"
                   />
                 </div>
+                <p className="mt-1.5 text-xs text-slate-500 dark:text-text-secondary">
+                  Your Telegram support link (https://t.me/yoursupport or @yoursupport). It shows as a Telegram chat button on every page. Leave empty to hide the button.
+                </p>
               </div>
 
               {/* Customer Service 2 */}

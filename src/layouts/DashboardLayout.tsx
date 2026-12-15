@@ -3,6 +3,7 @@ import { Link, useLocation, Navigate } from 'react-router-dom';
 import { AnimatedOutlet } from '../components/motion/AnimatedOutlet';
 import { motion } from 'framer-motion';
 import { SupportChatWidget } from '../components/support/SupportChat';
+import { TelegramSupport } from '../components/support/TelegramSupport';
 import { useAuth } from '../context/AuthContext';
 import { secureStorage } from '../utils/secureStorage';
 import { getAvatarUrl, handleAvatarError } from '../utils/avatar';
@@ -594,6 +595,7 @@ export const DashboardLayout: React.FC = () => {
         </main>
 
         <SupportChatWidget />
+        <TelegramSupport />
 
         {/* ========================================== */}
         {/* MOBILE FLOATING DOCK */}
