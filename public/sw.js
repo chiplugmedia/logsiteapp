@@ -1,7 +1,7 @@
-/* Trendeve service worker: makes the site installable and shows a fallback page when offline.
+/* Logtek service worker: makes the site installable and shows a fallback page when offline.
    It never caches API calls or built assets, so a new deploy is always picked up straight away. */
-const CACHE = 'trendeve-shell-v1';
-const SHELL = ['/', '/brand/trendeve-mark-dark-192.png'];
+const CACHE = 'logtek-shell-v2';
+const SHELL = ['/', '/brand/logtek-mark-dark-192.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

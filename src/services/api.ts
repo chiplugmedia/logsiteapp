@@ -86,7 +86,8 @@ api.interceptors.response.use(
         errorMsg = error.message || 'An unexpected error occurred';
       }
     }
-    return Promise.reject(new Error(errorMsg));
+    // keep the status and body so callers can react (e.g. login → "verify your email")
+    return Promise.reject(Object.assign(new Error(errorMsg), { status: error.response?.status, data: error.response?.data }));
   }
 );
 
@@ -189,9 +190,9 @@ export const dashboardService = {
 // 5. WALLET & PAYMENTS
 export const walletService = {
   /** Bachs hosted checkout: returns { checkoutUrl, checkoutId, reference } */
-  /** { enabled, methods: ('card'|'bank_transfer')[], min, sandbox } */
+  /** { enabled, methods: ('card'|'bank_transfer')[], min, sandbox, dsociopay: { enabled, min } } */
   depositOptions: () => api.get('/wallet/deposit/initialize'),
-  initializeDeposit: (data: { amount: number; method?: 'card' | 'bank_transfer' }) =>
+  initializeDeposit: (data: { amount: number; method?: 'card' | 'bank_transfer'; gateway?: 'bachs' | 'dsociopay' }) =>
     api.post('/wallet/deposit/initialize', data, { timeout: 45000 }),
   /** After returning from Bachs: { checkoutId } (or { reference }) → { status: 'credited' | 'pending' | 'failed' } */
   verifyDeposit: (data: { checkoutId?: string; reference?: string }) =>
@@ -199,6 +200,15 @@ export const walletService = {
   manualDepositInfo: () => api.get('/wallet/deposit/manual'),
   submitManualDeposit: (data: { amount: number; senderName: string; receipt: string }) =>
     api.post('/wallet/deposit/manual', data, { timeout: 60000 }),
+};
+
+// 5a. DsocioPay: the user's own account number / USDT address
+export type DsocioAccount = { accountNumber: string; accountName: string; bankName: string };
+export type DsocioWallet = { address: string; currency: string; network: string };
+export const dsociopayService = {
+  /** { methods, usdtRate, account, wallet } */
+  get: () => api.get('/user/dsociopay'),
+  create: (type: 'account' | 'wallet') => api.post('/user/dsociopay', { type }, { timeout: 45000 }),
 };
 
 // 5b. ADMIN — manual (bank slip) deposits
@@ -213,7 +223,23 @@ export type PaymentGatewaySettings = {
   webhookUrl: string;
   ready: boolean;
 };
+export type DsocioMethod = 'link' | 'account' | 'wallet';
+export type DsocioPaySettings = {
+  enabled: boolean;
+  methods: DsocioMethod[];
+  usdtRate: number;
+  hasPrivateKey: boolean;
+  privateKeyHint: string | null;
+  hasWebhookSecret: boolean;
+  webhookSecretHint: string | null;
+  webhookUrl: string;
+  lastWebhookAt: string | null;
+  unmatched: { transactionId: string; amount: number; currency: string; email: string | null; result: string; at: string }[];
+  ready: boolean;
+};
 export const adminPaymentGatewayService = {
+  saveDsocioPay: (data: Partial<{ enabled: boolean; methods: DsocioMethod[]; usdtRate: number; privateKey: string; webhookSecret: string; clearPrivateKey: boolean; clearWebhookSecret: boolean }>) =>
+    api.post('/admin/payment-gateway', { action: 'dsociopay', ...data }),
   get: () => api.get('/admin/payment-gateway'),
   save: (data: Partial<{ enabled: boolean; mode: 'sandbox' | 'live'; methods: ('card' | 'bank_transfer')[]; secretKey: string; webhookSecret: string; clearSecretKey: boolean; clearWebhookSecret: boolean }>) =>
     api.post('/admin/payment-gateway', data),

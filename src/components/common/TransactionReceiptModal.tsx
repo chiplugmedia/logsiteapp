@@ -23,9 +23,9 @@ import {
   Moon
 } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
-// Trendeve wordmark: white "Trend" for dark receipts, black for light ones
-const darkLogo = '/brand/trendeve-logo-dark.png';
-const lightLogo = '/brand/trendeve-logo-light.png';
+// Logtek wordmark: white "Log" for dark receipts, black for light ones
+const darkLogo = '/brand/logtek-logo-dark.png';
+const lightLogo = '/brand/logtek-logo-light.png';
 
 export interface TransactionReceiptData {
   id?: number | string;

@@ -9,7 +9,7 @@ interface PreloaderProps {
 }
 
 /** Built-in animated "Te" mark (plays once in ~1.3s, then holds) */
-const DEFAULT_ANIM = { light: '/brand/trendeve-mark-light-loader.webp', dark: '/brand/trendeve-mark-dark-loader.webp' };
+const DEFAULT_ANIM = { light: '/brand/logtek-mark-light-loader.webp', dark: '/brand/logtek-mark-dark-loader.webp' };
 
 export const Preloader: React.FC<PreloaderProps> = ({ isLoading, minDuration = 1600 }) => {
   const site = useSiteName();

@@ -8,6 +8,7 @@ import { ManualDepositSettingsCard } from '../../components/admin/ManualDepositS
 import { EmailVerificationCard } from '../../components/admin/EmailVerificationCard';
 import { SmtpSettingsCard } from '../../components/admin/SmtpSettingsCard';
 import { PaymentGatewayCard } from '../../components/admin/PaymentGatewayCard';
+import { DsocioPayCard } from '../../components/admin/DsocioPayCard';
 import { VirtualAccountCard } from '../../components/admin/VirtualAccountCard';import {
   Save,
   CheckCircle2,
@@ -54,7 +55,7 @@ export const Settings: React.FC = () => {
 
   // Column 3: Site Settings State
   const [siteForm, setSiteForm] = useState({
-    sitename: 'Trendeve',
+    sitename: 'Logtek',
     sitetag: '',
     siteDesc: '',
     spinWheel: true
@@ -81,7 +82,7 @@ export const Settings: React.FC = () => {
         if (payload.settings) {
           const s = payload.settings;
           setSiteForm({
-            sitename: s.sitename && !/^emmmar motors/i.test(s.sitename) ? s.sitename : 'Trendeve',
+            sitename: s.sitename && !/^(emmmar motors|trendeve)/i.test(s.sitename) ? s.sitename : 'Logtek',
             sitetag: s.sitetag || '',
             siteDesc: s.sitedesc || '',
             spinWheel: s.spinwheel === 1 || s.spinwheel === '1' || s.spinwheel === true
@@ -223,6 +224,7 @@ export const Settings: React.FC = () => {
         {section === 'payment' && (
           <div className="grid max-w-5xl gap-6">
             <PaymentGatewayCard />
+            <DsocioPayCard />
             <VirtualAccountCard />
             <ManualDepositSettingsCard />
           </div>

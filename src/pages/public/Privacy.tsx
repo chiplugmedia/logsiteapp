@@ -8,7 +8,7 @@ const PRIVACY_SECTIONS: LegalSection[] = [
     title: 'Privacy Commitment',
     summary: 'Zero password policy',
     paragraphs: [
-      'At Trendeve, your privacy comes first. We never ask for your social media passwords — only the public link or username needed to deliver your order.',
+      'At Logtek, your privacy comes first. We never ask for your social media passwords — only the public link or username needed to deliver your order.',
       'This Privacy Policy explains what information we collect, how we use it, and how we protect your data.',
     ],
   },
@@ -31,7 +31,7 @@ const PRIVACY_SECTIONS: LegalSection[] = [
     title: 'How We Use Your Data',
     summary: 'Service delivery & security',
     paragraphs: [
-      'Your information is used strictly to operate Trendeve, deliver your boosts, accounts, OTPs, and VTU/bill payments, send order/verification notifications, and prevent unauthorized access.',
+      'Your information is used strictly to operate Logtek, deliver your boosts, accounts, OTPs, and VTU/bill payments, send order/verification notifications, and prevent unauthorized access.',
     ],
   },
   {
@@ -48,7 +48,7 @@ const PRIVACY_SECTIONS: LegalSection[] = [
     title: 'Security & Encryption',
     summary: 'Protecting your wallet & identity',
     paragraphs: [
-      'All traffic between your browser and Trendeve is encrypted via TLS/HTTPS. Passwords are hashed using industry-standard algorithms, and optional biometric/passkey login is supported for enhanced security.',
+      'All traffic between your browser and Logtek is encrypted via TLS/HTTPS. Passwords are hashed using industry-standard algorithms, and optional biometric/passkey login is supported for enhanced security.',
     ],
   },
   {
@@ -88,7 +88,7 @@ export function Privacy() {
       eyebrow="LEGAL · DATA GOVERNANCE"
       title="Privacy"
       highlightTitle="Policy"
-      subtitle={withSiteName('How Trendeve collects, protects, and respects your personal information across all social growth, virtual number, and bill payment services.', site)}
+      subtitle={withSiteName('How Logtek collects, protects, and respects your personal information across all social growth, virtual number, and bill payment services.', site)}
       lastUpdated="December 2026"
       readTime="4 min read"
       sections={JSON.parse(withSiteName(JSON.stringify(PRIVACY_SECTIONS), site))}

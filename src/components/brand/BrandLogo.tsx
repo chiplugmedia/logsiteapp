@@ -14,7 +14,7 @@ let pending: Promise<Versions> | null = null;
 const listeners = new Set<(v: Versions) => void>();
 
 /** Built-in "Te" mark, used until an admin uploads an icon */
-export const DEFAULT_ICON = { light: '/brand/trendeve-mark-light-192.png', dark: '/brand/trendeve-mark-dark-192.png' };
+export const DEFAULT_ICON = { light: '/brand/logtek-mark-light-192.png', dark: '/brand/logtek-mark-dark-192.png' };
 
 /** Icon URLs for light and dark mode (dark falls back to light, then to the default mark) */
 export const iconUrls = (v: Versions | null) => {
@@ -39,11 +39,16 @@ const applyFavicon = (v: Versions) => {
 /* Site name: Admin → Settings → Site Settings. Remembered locally so  */
 /* the right name shows instantly on the next visit.                   */
 /* ------------------------------------------------------------------ */
-export const DEFAULT_SITE_NAME = 'Trendeve';
+export const DEFAULT_SITE_NAME = 'Logtek';
 const SITE_KEY = 'site_name';
+/** Old names still saved in the database or the browser count as "not set" */
+const cleanName = (n: unknown) => {
+  const s = String(n || '').trim();
+  return !s || /^(trendeve|emmmar motors)/i.test(s) ? DEFAULT_SITE_NAME : s;
+};
 const readStoredName = () => {
   try {
-    return (typeof localStorage !== 'undefined' && localStorage.getItem(SITE_KEY)) || DEFAULT_SITE_NAME;
+    return cleanName(typeof localStorage !== 'undefined' && localStorage.getItem(SITE_KEY));
   } catch {
     return DEFAULT_SITE_NAME;
   }
@@ -55,7 +60,7 @@ const siteListeners = new Set<(n: string) => void>();
 
 const applyTitle = () => {
   if (typeof document === 'undefined') return;
-  document.title = pageTitle ? `${pageTitle} | ${siteName}` : document.title.replace(/Trendeve|Emmmar Motors/g, siteName);
+  document.title = pageTitle ? `${pageTitle} | ${siteName}` : document.title.replace(/Logtek|Trendeve|Emmmar Motors/g, siteName);
 };
 
 /** Set the browser-tab title as "<page> | <site name>" (updates if the name changes) */
@@ -66,7 +71,7 @@ export const setPageTitle = (page: string) => {
 
 /** Update the site name everywhere (call after saving Site Settings) */
 export const setSiteName = (name: unknown) => {
-  const next = String(name || '').trim() || DEFAULT_SITE_NAME;
+  const next = cleanName(name);
   if (next === siteName) return;
   siteName = next;
   try {
@@ -78,7 +83,7 @@ export const setSiteName = (name: unknown) => {
   applyTitle();
 };
 
-/** The site name from Admin → Settings (defaults to "Trendeve") */
+/** The site name from Admin → Settings (defaults to "Logtek") */
 export const useSiteName = (): string => {
   const [n, setN] = useState(siteName);
   useEffect(() => {
@@ -93,9 +98,9 @@ export const useSiteName = (): string => {
 };
 
 /** Swap the old hard-coded name inside a piece of text for the current site name */
-export const withSiteName = (text: string, name: string) => (name === DEFAULT_SITE_NAME ? text : text.replace(/Trendeve/g, name));
+export const withSiteName = (text: string, name: string) => (name === DEFAULT_SITE_NAME ? text : text.replace(/Logtek/g, name));
 
-/** "Trendeve" → ["Trend", "eve"]; "Acme Hub" → ["Acme", " Hub"] — the second part is drawn in silver */
+/** "Logtek" → ["Log", "tek"]; "Acme Hub" → ["Acme", " Hub"] — the second part is drawn in orange */
 export const splitSiteName = (name: string): [string, string] => {
   const sp = name.indexOf(' ');
   if (sp > 0) return [name.slice(0, sp), name.slice(sp)];

@@ -58,7 +58,7 @@ export const Overview: React.FC = () => {
   const [selectedReceipt, setSelectedReceipt] = useState<any | null>(null);
 
   // Online payment (Bachs checkout): what the admin has switched on, and which method was picked
-  const [online, setOnline] = useState<{ enabled: boolean; methods: ('card' | 'bank_transfer')[]; min: number } | null>(null);
+  const [online, setOnline] = useState<{ enabled: boolean; methods: ('card' | 'bank_transfer')[]; min: number; dsociopay?: { enabled: boolean; min: number } } | null>(null);
   const [payMethod, setPayMethod] = useState<'card' | 'bank_transfer'>('card');
   // the user's personal Bachs account number (if offered)
   const [va, setVa] = useState<UserVirtualAccount | null>(null);
@@ -173,6 +173,7 @@ export const Overview: React.FC = () => {
 
   const canCard = !!online?.enabled && online.methods.includes('card');
   const canBank = !!online?.enabled && online.methods.includes('bank_transfer');
+  const canDsocio = !!online?.dsociopay?.enabled;
 
   // Analytics Chart Data (Mon - Sun)
   const daysOfWeek = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -736,7 +737,23 @@ export const Overview: React.FC = () => {
                   <ArrowUpRight className="w-4 h-4 text-gray-400" />
                 </button>
               )}
-              {online && va && !va.enabled && !canCard && !canBank && (
+              {canDsocio && (
+                <button
+                  type="button"
+                  onClick={() => { setFundWalletOpen(false); navigate('/dashboard/deposit'); }}
+                  className="w-full flex items-center justify-between border border-slate-200 dark:border-white/15 rounded-xl px-4 py-3.5 transition-colors cursor-pointer"
+                >
+                  <span className="flex items-center gap-3 text-left text-sm font-semibold text-gray-800 dark:text-white">
+                    <CreditCard className="w-5 h-5 shrink-0 text-gray-500 dark:text-slate-400" />
+                    <span>
+                      Pay with DsocioPay
+                      <span className="block text-[11px] font-medium text-gray-500 dark:text-slate-400">Card, transfer, your own account number or USDT</span>
+                    </span>
+                  </span>
+                  <ArrowUpRight className="w-4 h-4 text-gray-400" />
+                </button>
+              )}
+              {online && va && !va.enabled && !canCard && !canBank && !canDsocio && (
                 <p className="rounded-xl border border-slate-200 dark:border-white/15 px-4 py-3.5 text-sm text-gray-500 dark:text-slate-400">
                   Online payments are unavailable right now.
                 </p>

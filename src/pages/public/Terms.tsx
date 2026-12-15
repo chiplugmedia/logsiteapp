@@ -8,7 +8,7 @@ const TERMS_SECTIONS: LegalSection[] = [
     title: 'Acceptance of Terms',
     summary: 'Agreement to platform rules',
     paragraphs: [
-      'By creating an account, funding your wallet, or placing any order on Trendeve, you agree to be bound by these Terms & Conditions and all applicable laws.',
+      'By creating an account, funding your wallet, or placing any order on Logtek, you agree to be bound by these Terms & Conditions and all applicable laws.',
       'If you do not agree with any part of these terms, you must discontinue using our services immediately.',
     ],
   },
@@ -17,7 +17,7 @@ const TERMS_SECTIONS: LegalSection[] = [
     title: 'Scope of Services',
     summary: 'SMM, accounts, OTP numbers & VTU',
     paragraphs: [
-      'Trendeve provides automated social media engagement boosts, verified social/email accounts, temporary & rental virtual numbers for SMS verification, and VTU/utility bill payments (airtime, data, electricity, exam pins, and cable TV).',
+      'Logtek provides automated social media engagement boosts, verified social/email accounts, temporary & rental virtual numbers for SMS verification, and VTU/utility bill payments (airtime, data, electricity, exam pins, and cable TV).',
     ],
     bullets: [
       'Delivery speeds and retention estimates are displayed per service and may vary based on third-party platform updates.',
@@ -30,7 +30,7 @@ const TERMS_SECTIONS: LegalSection[] = [
     title: 'User Accounts & Security',
     summary: 'Your responsibility for credentials',
     paragraphs: [
-      'You are responsible for maintaining the confidentiality of your Trendeve login credentials, API keys, and transaction PINs.',
+      'You are responsible for maintaining the confidentiality of your Logtek login credentials, API keys, and transaction PINs.',
       'Any activity or order placed through your authenticated session or API key is deemed authorized by you.',
     ],
   },
@@ -39,8 +39,8 @@ const TERMS_SECTIONS: LegalSection[] = [
     title: 'Wallet Funding & Refunds',
     summary: 'Automated escrow & balance returns',
     paragraphs: [
-      'All orders are paid from your Trendeve wallet balance. Funds deposited via Mobile Money, Bank Transfer, Card, or Crypto are non-withdrawable once credited, except where required by law.',
-      'If an order cannot be fulfilled in full, any undelivered portion is automatically refunded back to your Trendeve wallet balance.',
+      'All orders are paid from your Logtek wallet balance. Funds deposited via Mobile Money, Bank Transfer, Card, or Crypto are non-withdrawable once credited, except where required by law.',
+      'If an order cannot be fulfilled in full, any undelivered portion is automatically refunded back to your Logtek wallet balance.',
     ],
   },
   {
@@ -48,7 +48,7 @@ const TERMS_SECTIONS: LegalSection[] = [
     title: 'Prohibited Conduct',
     summary: 'Acceptable use policy',
     paragraphs: [
-      'You agree not to misuse Trendeve services, attempt to exploit API endpoints, submit fraudulent chargebacks, or use our platform to distribute spam, malware, or illegal content.',
+      'You agree not to misuse Logtek services, attempt to exploit API endpoints, submit fraudulent chargebacks, or use our platform to distribute spam, malware, or illegal content.',
     ],
     bullets: [
       'Accounts found engaging in chargeback abuse or fraud will be permanently suspended.',
@@ -68,7 +68,7 @@ const TERMS_SECTIONS: LegalSection[] = [
     title: 'Limitation of Liability',
     summary: 'Service warranties',
     paragraphs: [
-      'Trendeve is not affiliated with Instagram, TikTok, Facebook, YouTube, X, WhatsApp, or Telegram. While we use safe delivery methods, third-party platform policy changes are outside our control.',
+      'Logtek is not affiliated with Instagram, TikTok, Facebook, YouTube, X, WhatsApp, or Telegram. While we use safe delivery methods, third-party platform policy changes are outside our control.',
     ],
   },
   {
@@ -76,7 +76,7 @@ const TERMS_SECTIONS: LegalSection[] = [
     title: 'Updates to Terms',
     summary: 'Continuous improvements',
     paragraphs: [
-      'We may update these Terms & Conditions from time to time. Continued use of Trendeve after updates take effect constitutes acceptance of the revised terms.',
+      'We may update these Terms & Conditions from time to time. Continued use of Logtek after updates take effect constitutes acceptance of the revised terms.',
     ],
   },
 ];
@@ -92,7 +92,7 @@ export function Terms() {
       eyebrow="LEGAL · TERMS OF SERVICE"
       title="Terms &"
       highlightTitle="Conditions"
-      subtitle={withSiteName(`Clear, straightforward rules governing your use of Trendeve's social media growth tools, verified accounts, virtual numbers, and bill payment services.`, site)}
+      subtitle={withSiteName(`Clear, straightforward rules governing your use of Logtek's social media growth tools, verified accounts, virtual numbers, and bill payment services.`, site)}
       lastUpdated="December 2026"
       readTime="4 min read"
       sections={JSON.parse(withSiteName(JSON.stringify(TERMS_SECTIONS), site))}

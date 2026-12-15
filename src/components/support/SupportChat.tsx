@@ -136,7 +136,7 @@ export const SupportChat: React.FC<{ inline?: boolean; onClose?: () => void; onU
   const greeting = (): BotMsg => ({
     id: seq.current++,
     from: 'bot',
-    text: `Hi${firstName ? ` ${firstName}` : ''}! I'm the Trendeve assistant. Ask me anything, or pick a topic below.`,
+    text: `Hi${firstName ? ` ${firstName}` : ''}! I'm the Logtek assistant. Ask me anything, or pick a topic below.`,
     chips: START_CHIPS,
   });
   const [msgs, setMsgs] = useState<BotMsg[]>(() => [greeting()]);
@@ -373,7 +373,7 @@ export const SupportChat: React.FC<{ inline?: boolean; onClose?: () => void; onU
         </div>
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-bold">
-            {view === 'thread' && thread ? thread.subject : view === 'list' ? 'Your chats' : 'Trendeve Support'}
+            {view === 'thread' && thread ? thread.subject : view === 'list' ? 'Your chats' : 'Logtek Support'}
           </p>
           <p className="truncate text-[11px] opacity-70">
             {view === 'thread' && thread ? `${thread.ref} · ${STATUS_LABEL[thread.status]}` : view === 'list' ? 'Conversations with our team' : 'Assistant · Team replies within hours'}
@@ -561,8 +561,8 @@ export const SupportChatWidget: React.FC = () => {
 
   useEffect(() => {
     const openIt = () => setOpen(true);
-    window.addEventListener('trendeve:open-support', openIt);
-    return () => window.removeEventListener('trendeve:open-support', openIt);
+    window.addEventListener('logtek:open-support', openIt);
+    return () => window.removeEventListener('logtek:open-support', openIt);
   }, []);
 
   // The Support page already shows the chat inline.

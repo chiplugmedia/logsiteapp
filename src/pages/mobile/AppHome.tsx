@@ -27,7 +27,7 @@ import { useAuth } from '../../context/AuthContext';
 /* create account. Brand: black / white / silver, no hover, no blur.    */
 /* ------------------------------------------------------------------ */
 
-const SEEN_KEY = 'trendeve_onboarded';
+const SEEN_KEY = 'logtek_onboarded';
 
 const float = (delay = 0, y = 8) => ({
   animate: { y: [0, -y, 0] },
@@ -509,8 +509,8 @@ export const AppHome: React.FC = () => {
                   />
                 ))}
                 <motion.div {...pop(0.1)} className="relative flex h-28 w-28 items-center justify-center rounded-[2rem] bg-brand shadow-[0_24px_50px_-14px_rgba(0,0,0,0.6)] ring-1 ring-white/10 dark:bg-brand">
-                  <img src="/brand/trendeve-mark-dark-192.png" alt="Trendeve" className="h-16 w-16 object-contain dark:hidden" />
-                  <img src="/brand/trendeve-mark-light-192.png" alt="Trendeve" className="hidden h-16 w-16 object-contain dark:block" />
+                  <img src="/brand/logtek-mark-dark-192.png" alt="Logtek" className="h-16 w-16 object-contain dark:hidden" />
+                  <img src="/brand/logtek-mark-light-192.png" alt="Logtek" className="hidden h-16 w-16 object-contain dark:block" />
                 </motion.div>
                 {(['tiktok', 'instagram', 'whatsapp', 'youtube'] as const).map((id, n) => {
                   const pos = ['left-2 top-[18%]', 'right-3 top-[12%]', 'left-6 bottom-[14%]', 'right-2 bottom-[20%]'][n];

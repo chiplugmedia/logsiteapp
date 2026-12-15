@@ -11,12 +11,18 @@ export function VerifyCode() {
   const navigate = useNavigate();
 
   const emailParam = searchParams.get('email') || '';
+  // ?sent=1 / ?sent=0: sent here from login, which has just tried to email a new code
+  const sentParam = searchParams.get('sent');
   const [digits, setDigits] = useState(['', '', '', '', '', '']);
   const [loading, setLoading] = useState(false);
   const [resending, setResending] = useState(false);
-  const [errorMsg, setErrorMsg] = useState('');
-  const [successMsg, setSuccessMsg] = useState('');
-  const [countdown, setCountdown] = useState(60);
+  const [errorMsg, setErrorMsg] = useState(
+    sentParam === '0' ? 'Your email is not verified yet, and we could not send the code just now. Tap "Resend code" to try again.' : ''
+  );
+  const [successMsg, setSuccessMsg] = useState(
+    sentParam === '1' ? 'Your email is not verified yet. We just sent a new 6-digit code to your inbox: enter it below to continue.' : ''
+  );
+  const [countdown, setCountdown] = useState(sentParam === '0' ? 0 : 60);
 
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 

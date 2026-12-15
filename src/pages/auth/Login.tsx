@@ -177,6 +177,12 @@ export const Login: React.FC = () => {
         }, 300);
       }, 600);
     } catch (err: any) {
+      // Email not verified: the server has just emailed a new code, so go straight to the code page
+      const v = err?.data?.details;
+      if (v?.requiresVerification && v.email) {
+        navigate(`/verify?email=${encodeURIComponent(v.email)}&sent=${v.codeSent === false ? '0' : '1'}`, { replace: true });
+        return;
+      }
       setError(err.message || 'Invalid username or password. Please try again.');
       setLoading(false);
     }
@@ -187,7 +193,7 @@ export const Login: React.FC = () => {
 
   return (
     <AuthShell
-      eyebrow="TRENDEVE ACCESS"
+      eyebrow="LOGTEK ACCESS"
       title="Welcome back to"
       highlightText={`${site}.`}
       subtitle="Access your wallet, manage social boosts, virtual numbers, VTU & bill payments in one seamless dashboard."

@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Download, Share, SquarePlus, X } from 'lucide-react';
 
 /**
- * "Install Trendeve App" card.
+ * "Install Logtek App" card.
  * - Chrome / Edge / Android: uses the browser's install prompt (beforeinstallprompt).
  * - iPhone / iPad Safari: no install prompt exists, so it shows the two Share → Add to Home Screen steps.
  * - Hidden inside the native (Capacitor) app and when already installed.
@@ -16,7 +16,7 @@ type InstallEvent = Event & {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 };
 
-const SNOOZE_KEY = 'trendeve_install_snooze';
+const SNOOZE_KEY = 'logtek_install_snooze';
 const SNOOZE_MS = 7 * 24 * 60 * 60 * 1000;
 const SHOW_DELAY_MS = 4000;
 
@@ -95,7 +95,7 @@ export const InstallPrompt: React.FC = () => {
         <motion.div
           key="install"
           role="dialog"
-          aria-label="Install Trendeve App"
+          aria-label="Install Logtek App"
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 24 }}
@@ -117,7 +117,7 @@ export const InstallPrompt: React.FC = () => {
                 <Download className="h-5 w-5" />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-[15px] font-bold tracking-tight">Install Trendeve App</p>
+                <p className="text-[15px] font-bold tracking-tight">Install Logtek App</p>
                 {mode === 'prompt' ? (
                   <p className="mt-0.5 text-xs leading-relaxed text-[#52525B] dark:text-[#A1A1AA]">
                     Add to your home screen for quick access &amp; a better experience.

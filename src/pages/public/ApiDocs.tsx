@@ -4,14 +4,14 @@ import { Check, Copy, KeyRound, Zap, ShieldCheck, Clock, ArrowRight, BookOpen } 
 import { setPageTitle } from '../../components/brand/BrandLogo';
 
 /* ------------------------------------------------------------------ */
-/* Trendeve Reseller API documentation (public page: /api-docs)         */
+/* Logtek Reseller API documentation (public page: /api-docs)         */
 /* Brand: black / white / silver, no hover, no blur.                    */
 /* ------------------------------------------------------------------ */
 
 const ORIGIN = typeof window !== 'undefined' ? window.location.origin : 'https://logtekstore.shop';
 const BASE = `${ORIGIN}/api/v1`;
 const V2 = `${ORIGIN}/api/v2`;
-const KEY = 'tdv_live_YOUR_API_KEY';
+const KEY = 'ltk_live_YOUR_API_KEY';
 
 type Lang = 'curl' | 'node' | 'python' | 'php';
 const LANGS: { id: Lang; label: string }[] = [
@@ -409,7 +409,7 @@ const P: React.FC<{ children: React.ReactNode }> = ({ children }) => <p classNam
 export const ApiDocs: React.FC = () => {
   const [lang, setLang] = useState<Lang>(() => {
     try {
-      return (localStorage.getItem('trendeve_api_lang') as Lang) || 'curl';
+      return (localStorage.getItem('logtek_api_lang') as Lang) || 'curl';
     } catch {
       return 'curl';
     }
@@ -420,7 +420,7 @@ export const ApiDocs: React.FC = () => {
   const pick = (l: Lang) => {
     setLang(l);
     try {
-      localStorage.setItem('trendeve_api_lang', l);
+      localStorage.setItem('logtek_api_lang', l);
     } catch {}
   };
 
@@ -467,9 +467,9 @@ export const ApiDocs: React.FC = () => {
         <div className="pointer-events-none absolute inset-0 opacity-50 [background-image:radial-gradient(rgba(255,255,255,0.09)_1px,transparent_1px)] [background-size:20px_20px]" />
         <div className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-[radial-gradient(circle,rgba(228,228,231,0.22)_0%,rgba(228,228,231,0)_65%)]" />
         <div className="relative max-w-2xl">
-          <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">Trendeve API</h1>
+          <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">Logtek API</h1>
           <p className="mt-3 text-lg leading-relaxed text-zinc-300">
-            Sell boosts, numbers, accounts and bill payments from your own website, bot or panel. Orders are paid from your Trendeve wallet at your normal prices.
+            Sell boosts, numbers, accounts and bill payments from your own website, bot or panel. Orders are paid from your Logtek wallet at your normal prices.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link to="/dashboard/api" className="inline-flex items-center gap-2 rounded-2xl bg-white px-5 py-3 text-sm font-bold text-[#09090B] active:scale-95">
@@ -519,7 +519,7 @@ export const ApiDocs: React.FC = () => {
           <section>
             <H2 id="intro">Introduction</H2>
             <P>
-              The API is a JSON REST API. Every purchase is paid from your Trendeve wallet, so fund it first from{' '}
+              The API is a JSON REST API. Every purchase is paid from your Logtek wallet, so fund it first from{' '}
               <Link to="/dashboard/deposit" className="font-bold text-zinc-900 underline underline-offset-2 dark:text-white">
                 Add Funds
               </Link>
@@ -547,7 +547,7 @@ export const ApiDocs: React.FC = () => {
             <H2 id="auth">Authentication</H2>
             <P>
               Send your API key in the <code className="font-bold">Authorization</code> header on every request. You can also use an{' '}
-              <code className="font-bold">X-API-Key</code> header. Keys start with <code className="font-bold">tdv_live_</code>.
+              <code className="font-bold">X-API-Key</code> header. Keys start with <code className="font-bold">ltk_live_</code>.
             </P>
             <div className="mt-4">
               <Code label="Header" code={`Authorization: Bearer ${KEY}`} />
@@ -648,7 +648,7 @@ export const ApiDocs: React.FC = () => {
           <section>
             <H2 id="v2">SMM panel API (v2)</H2>
             <P>
-              Already run an SMM panel? Add Trendeve as a provider. The v2 endpoint uses the common panel format (form fields, with <code className="font-bold">key</code> and{' '}
+              Already run an SMM panel? Add Logtek as a provider. The v2 endpoint uses the common panel format (form fields, with <code className="font-bold">key</code> and{' '}
               <code className="font-bold">action</code>) and covers boost services only. Use the same API key.
             </P>
             <div className="mt-4">

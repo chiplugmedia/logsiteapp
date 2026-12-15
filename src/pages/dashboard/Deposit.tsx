@@ -13,15 +13,25 @@ import {
   Check,
   ShieldCheck,
   Clock,
-  Landmark
+  Landmark,
+  Wallet
 } from 'lucide-react';
 import { PageHeader } from '../../components/dashboard/ServiceKit';
 import { PersonalAccountPanel } from '../../components/dashboard/PersonalAccount';
+import { DsocioReceivePanel } from '../../components/dashboard/DsocioReceivePanel';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { ArrowDownLeft as ArrowDownLeftIcon } from 'lucide-react';
 
-type Tab = 'ACCOUNT' | 'CARD' | 'BANK' | 'MANUAL';
-type Online = { enabled: boolean; methods: ('card' | 'bank_transfer')[]; min: number; sandbox: boolean };
+type Tab = 'ACCOUNT' | 'CARD' | 'BANK' | 'DSOCIO' | 'MANUAL';
+type DsocioMode = 'link' | 'account' | 'wallet';
+type Online = {
+  enabled: boolean;
+  methods: ('card' | 'bank_transfer')[];
+  min: number;
+  sandbox: boolean;
+  dsociopay?: { enabled: boolean; min: number; methods?: DsocioMode[]; usdtRate?: number };
+};
+const DSOCIO_LABEL: Record<DsocioMode, string> = { link: 'Pay now', account: 'Account number', wallet: 'USDT' };
 
 const naira = (n: number) => `₦${Number(n).toLocaleString('en-NG', { minimumFractionDigits: 2 })}`;
 
@@ -62,7 +72,7 @@ export const Deposit: React.FC = () => {
     walletService
       .depositOptions()
       .then((res) => setOnline(res.data))
-      .catch(() => setOnline({ enabled: false, methods: [], min: 100, sandbox: false }));
+      .catch(() => setOnline({ enabled: false, methods: [], min: 100, sandbox: false, dsociopay: { enabled: false, min: 100, methods: [] } }));
     userService
       .getVirtualAccount()
       .then((res) => setVa(res.data?.enabled ? res.data : { enabled: false }))
@@ -73,6 +83,7 @@ export const Deposit: React.FC = () => {
     ...(va?.enabled ? (['ACCOUNT'] as Tab[]) : []),
     ...(online?.enabled && online.methods.includes('card') ? (['CARD'] as Tab[]) : []),
     ...(online?.enabled && online.methods.includes('bank_transfer') ? (['BANK'] as Tab[]) : []),
+    ...(online?.dsociopay?.enabled ? (['DSOCIO'] as Tab[]) : []),
     ...(manual?.enabled ? (['MANUAL'] as Tab[]) : []),
   ];
   // pick the first available tab; move off a tab the admin has switched off
@@ -80,6 +91,13 @@ export const Deposit: React.FC = () => {
     if (!online || !manual || !va) return;
     if (!tab || !tabs.includes(tab)) setTab(tabs[0] ?? null);
   }, [online, manual, va, tab, tabs.join()]);
+
+  // DsocioPay: which of its options (payment link / account number / USDT) is showing
+  const dsocioModes: DsocioMode[] = online?.dsociopay?.methods ?? (online?.dsociopay?.enabled ? ['link'] : []);
+  const [dsocioMode, setDsocioMode] = useState<DsocioMode>('link');
+  useEffect(() => {
+    if (dsocioModes.length && !dsocioModes.includes(dsocioMode)) setDsocioMode(dsocioModes[0]);
+  }, [dsocioModes.join(), dsocioMode]);
 
   const [loading, setLoading] = useState(false);
   const [verifying, setVerifying] = useState(false);
@@ -90,11 +108,12 @@ export const Deposit: React.FC = () => {
   const pollRef = useRef<number | null>(null);
   useEffect(() => () => { if (pollRef.current) window.clearTimeout(pollRef.current); }, []);
 
-  // Back from the Bachs checkout: ?checkout_id=… (paid) or ?cancelled=1
+  // Back from a checkout: Bachs ?checkout_id=… (paid) or ?cancelled=1; DsocioPay ?gw=dsociopay&ref=DSP_…
   useEffect(() => {
     const checkoutId = searchParams.get('checkout_id') || '';
     const cancelled = searchParams.get('cancelled') === '1';
-    if (!checkoutId && !cancelled) return;
+    const dsocioRef = searchParams.get('gw') === 'dsociopay' ? searchParams.get('ref') || '' : '';
+    if (!checkoutId && !cancelled && !/^DSP_\d+$/.test(dsocioRef)) return;
     navigate('/dashboard/deposit', { replace: true }); // a refresh must not re-run this
 
     if (cancelled) {
@@ -107,7 +126,7 @@ export const Deposit: React.FC = () => {
       try {
         setVerifying(true);
         setErrorMsg('');
-        const res = await walletService.verifyDeposit({ checkoutId });
+        const res = await walletService.verifyDeposit(checkoutId ? { checkoutId } : { reference: dsocioRef });
         const st = res.data?.status;
         if (st === 'credited') {
           setInfoMsg('');
@@ -119,7 +138,7 @@ export const Deposit: React.FC = () => {
           setVerifying(false);
           return;
         }
-        if (st === 'pending' && tries < 8) {
+        if (st === 'pending' && tries < (dsocioRef ? 12 : 8)) {
           // bank transfers can take a little while to confirm — keep checking for ~1 minute
           tries += 1;
           setInfoMsg('Waiting for the bank to confirm your payment…');
@@ -140,7 +159,7 @@ export const Deposit: React.FC = () => {
   // Start an online deposit: create a Bachs checkout and go to its secure page
   const handleOnlineDeposit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const min = online?.min ?? 100;
+    const min = (tab === 'DSOCIO' ? online?.dsociopay?.min : online?.min) ?? 100;
     if (!amount || Number(amount) < min) {
       setErrorMsg(`Minimum deposit amount is ₦${min.toLocaleString()}.`);
       return;
@@ -150,7 +169,9 @@ export const Deposit: React.FC = () => {
       setErrorMsg('');
       setSuccessMsg('');
       setInfoMsg('');
-      const res = await walletService.initializeDeposit({ amount: Number(amount), method: tab === 'BANK' ? 'bank_transfer' : 'card' });
+      const res = await walletService.initializeDeposit(
+        tab === 'DSOCIO' ? { amount: Number(amount), gateway: 'dsociopay' } : { amount: Number(amount), method: tab === 'BANK' ? 'bank_transfer' : 'card' }
+      );
       const url = res.data?.checkoutUrl;
       if (!url) throw new Error('The payment gateway did not return a payment link.');
       window.location.href = url; // keep the spinner until the browser leaves
@@ -225,6 +246,7 @@ export const Deposit: React.FC = () => {
     ACCOUNT: { icon: Landmark, label: 'My Account Number' },
     CARD: { icon: CreditCard, label: 'Card' },
     BANK: { icon: Building2, label: 'One-time Transfer' },
+    DSOCIO: { icon: Wallet, label: 'DsocioPay' },
     MANUAL: { icon: UploadCloud, label: 'Deposit Slip' },
   };
   const ready = !!online && !!manual && !!va;
@@ -302,9 +324,32 @@ export const Deposit: React.FC = () => {
         {tab === 'ACCOUNT' && va?.enabled && <PersonalAccountPanel va={va} onChange={setVa} />}
 
         {/* 1 + 2. ONLINE (Bachs checkout): card or bank transfer */}
-        {(tab === 'CARD' || tab === 'BANK') && online?.enabled && (
+        {/* DsocioPay: choose between its options */}
+        {tab === 'DSOCIO' && dsocioModes.length > 1 && (
+          <div className="mb-5 grid gap-2" style={{ gridTemplateColumns: `repeat(${dsocioModes.length}, minmax(0, 1fr))` }} role="radiogroup" aria-label="DsocioPay option">
+            {dsocioModes.map((m) => (
+              <button
+                key={m}
+                type="button"
+                role="radio"
+                aria-checked={dsocioMode === m}
+                onClick={() => { setDsocioMode(m); setErrorMsg(''); }}
+                className={`rounded-xl border py-2.5 text-xs font-bold sm:text-sm ${
+                  dsocioMode === m ? 'border-brand bg-brand text-white' : 'border-zinc-200 text-zinc-600 dark:border-white/10 dark:text-zinc-300'
+                }`}
+              >
+                {DSOCIO_LABEL[m]}
+              </button>
+            ))}
+          </div>
+        )}
+        {tab === 'DSOCIO' && (dsocioMode === 'account' || dsocioMode === 'wallet') && dsocioModes.includes(dsocioMode) && (
+          <DsocioReceivePanel key={dsocioMode} kind={dsocioMode} usdtRate={online?.dsociopay?.usdtRate ?? 0} />
+        )}
+
+        {((tab === 'CARD' || tab === 'BANK') && online?.enabled || (tab === 'DSOCIO' && dsocioMode === 'link' && dsocioModes.includes('link'))) && online && (
           <form onSubmit={handleOnlineDeposit} className="space-y-6">
-            {online.sandbox && (
+            {online.sandbox && tab !== 'DSOCIO' && (
               <p className="rounded-xl border border-amber-300/60 bg-amber-50 px-3 py-2 text-[11px] font-semibold text-amber-800 dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-300">
                 Test mode — payments here use test money only.
               </p>
@@ -317,7 +362,7 @@ export const Deposit: React.FC = () => {
                 <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 font-bold">₦</span>
                 <input
                   type="number"
-                  min={online.min}
+                  min={tab === 'DSOCIO' ? online.dsociopay?.min ?? 100 : online.min}
                   max={5000000}
                   required
                   placeholder="e.g. 50,000"
@@ -347,7 +392,9 @@ export const Deposit: React.FC = () => {
                 <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                 <span>Secure checkout</span>
               </div>
-              {tab === 'CARD' ? (
+              {tab === 'DSOCIO' ? (
+                <p>Pay on DsocioPay's secure page by card, bank transfer or USSD. Pay the exact amount: your wallet is credited automatically once DsocioPay confirms it, usually within a minute.</p>
+              ) : tab === 'CARD' ? (
                 <p>Pay with your debit card (Mastercard, Visa, Verve) on a secure payment page. Your wallet is credited as soon as the payment goes through.</p>
               ) : (
                 <p>You'll get a bank account number for this payment. Transfer the exact amount from any Nigerian bank app — your wallet is credited automatically once it arrives.</p>
@@ -366,7 +413,7 @@ export const Deposit: React.FC = () => {
                 </>
               ) : (
                 <>
-                  <span>{tab === 'CARD' ? 'Pay with Card' : 'Get Account Number'}</span>
+                  <span>{tab === 'DSOCIO' ? 'Pay with DsocioPay' : tab === 'CARD' ? 'Pay with Card' : 'Get Account Number'}</span>
                   <ArrowRight className="w-4 h-4" />
                 </>
               )}
