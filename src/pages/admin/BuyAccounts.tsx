@@ -498,6 +498,15 @@ export const BuyAccounts: React.FC = () => {
             <button type="button" onClick={runSync} disabled={syncing || !savedKey} className={btnPrimary}>
               <RefreshCw className={`h-4 w-4 ${syncing ? 'animate-spin' : ''}`} /> {syncing ? 'Syncing…' : 'Sync products'}
             </button>
+            <a
+              href="/services/accounts"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={btnGhost}
+              title="Open the public Buy Account page in a new tab, as visitors see it"
+            >
+              <Eye className="h-4 w-4" /> Public preview
+            </a>
           </div>
         </div>
       </div>
@@ -597,7 +606,7 @@ export const BuyAccounts: React.FC = () => {
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label className={label}>Markup %</label>
-              <input type="number" min={0} max={1000} step="0.5" className={input} value={markup} onChange={(e) => setMarkup(e.target.value)} />
+              <input type="number" min={0} max={1000} step="0.5" className={input} value={markup} placeholder="5" onChange={(e) => setMarkup(e.target.value)} />
             </div>
             <div className="flex items-end">
               <p className="text-xs text-slate-500 dark:text-slate-400">
