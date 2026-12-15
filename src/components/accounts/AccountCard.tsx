@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Mail, ShieldCheck, CalendarDays, Globe, Users, Tag, Zap, ShoppingBag } from 'lucide-react';
 import { PlatformIcon, SOCIAL_BRANDS, isBrand, type BrandId } from '../../data/socialBrands';
@@ -23,6 +23,8 @@ export interface Listing {
   max: number;
   features: { kind: Feature; label: string }[];
   description: string;
+  /** image URL from the provider's API (product, platform or category icon) */
+  icon: string | null;
 }
 
 const featureKind = (label: string): Feature => {
@@ -52,7 +54,33 @@ export const toListing = (p: any): Listing => {
     max: Math.max(1, Number(p.max) || 1),
     features: parts.slice(1, 5).map((label: string) => ({ kind: featureKind(label), label: label.length > 28 ? `${label.slice(0, 26)}…` : label })),
     description: String(p.description || '').replace(/\s+/g, ' ').trim(),
+    icon: typeof p.icon === 'string' && /^https:\/\//i.test(p.icon) ? p.icon : null,
   };
+};
+
+/**
+ * The product's icon from the API; falls back to the platform icon when there is none
+ * or the image fails to load. `className` sizes it (same classes as PlatformIcon).
+ */
+export const ProductIcon: React.FC<{ listing: Listing; size?: 'sm' | 'lg'; className?: string }> = ({ listing, size = 'lg', className = '' }) => {
+  const [broken, setBroken] = useState(false);
+  if (!listing.icon || broken) {
+    return <PlatformIcon id={listing.platform} size={size} fallback={ShoppingBag} className={className} />;
+  }
+  const box = size === 'sm' ? 'h-8 w-8 rounded-xl' : 'h-12 w-12 rounded-2xl';
+  return (
+    <span className={`flex shrink-0 items-center justify-center overflow-hidden bg-white dark:bg-white/[0.06] ring-1 ring-black/5 dark:ring-white/10 ${box} ${className}`}>
+      <img
+        src={listing.icon}
+        alt=""
+        loading="lazy"
+        referrerPolicy="no-referrer"
+        draggable={false}
+        onError={() => setBroken(true)}
+        className="h-full w-full object-cover"
+      />
+    </span>
+  );
 };
 
 /** How many can be bought right now (provider counts when stock ≥ 0, otherwise up to `max`) */
@@ -119,7 +147,7 @@ export const AccountCard: React.FC<Props> = ({ listing: l, index: i, maxStock, o
       <span className="dx-fill absolute inset-x-0 top-0 h-1" style={{ background: bg, ['--d' as any]: `${300 + delay}ms` }} />
 
       <div className="relative flex items-start gap-2 sm:gap-3">
-        <PlatformIcon id={l.platform} size="lg" fallback={ShoppingBag} className="transition-transform duration-500 max-sm:!h-9 max-sm:!w-9 max-sm:[&_svg]:!h-4 max-sm:[&_svg]:!w-4" />
+        <ProductIcon listing={l} size="lg" className="transition-transform duration-500 max-sm:!h-9 max-sm:!w-9 max-sm:[&_svg]:!h-4 max-sm:[&_svg]:!w-4" />
         <div className="min-w-0 flex-1">
           <p className="truncate text-[10px] font-bold uppercase tracking-[0.1em] sm:text-[11px] sm:tracking-[0.12em]" style={{ color }} title={l.category}>
             {l.category || platformName(l.platform)}

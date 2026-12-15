@@ -5,6 +5,7 @@ import { useCountUp } from '../../hooks/useCountUp';
 import { PlatformIcon, SOCIAL_BRANDS, type BrandId } from '../../data/socialBrands';
 import {
   AccountCard,
+  ProductIcon,
   accountCardBase,
   formatNaira,
   maxQty,
@@ -480,7 +481,7 @@ export const BuyAccount: React.FC = () => {
               </button>
 
               <div className="relative -mt-10 max-h-[78vh] overflow-y-auto px-6 pb-8">
-                <PlatformIcon id={selected.platform} size="lg" fallback={ShoppingBag} className="!h-16 !w-16 !rounded-3xl ring-4 !ring-white dark:!ring-[#111113] [&_svg]:!h-8 [&_svg]:!w-8" />
+                <ProductIcon listing={selected} size="lg" className="!h-16 !w-16 !rounded-3xl ring-4 !ring-white dark:!ring-[#111113] [&_svg]:!h-8 [&_svg]:!w-8" />
                 <p className="mt-3 text-[11px] font-bold uppercase tracking-[0.12em]" style={{ color: brand.color }}>{selected.category}</p>
                 <h3 className="text-lg font-extrabold text-zinc-900 dark:text-white">{selected.title}</h3>
                 <p className="mt-1 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">{selected.fullName}</p>
