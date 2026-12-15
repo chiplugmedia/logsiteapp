@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { adminService } from '../../services/api';
+import { ShopViaCloneCard } from '../../components/admin/ShopViaCloneCard';
 import {
   RefreshCw,
   KeyRound,
@@ -26,7 +27,7 @@ import {
 
 /**
  * Admin → Service Provider → Buy Accounts
- * Social media accounts sold through the Sujan Department reseller API.
+ * Social media accounts from two suppliers: Sujan Department (sku "sd-…") and ShopViaClone22 (sku "svc-…").
  * Uses the same backend as the SMM panel (/api/admin/codedfone, product "logs"),
  * scoped to accounts only.
  */
@@ -106,6 +107,9 @@ export const BuyAccounts: React.FC = () => {
 
   const s = overview?.settings;
   const savedKey: string = s?.logs_api_key || '';
+  const svcKey: string = s?.svc_api_key || '';
+  const anyKey = !!savedKey || !!svcKey;
+  const supplierOf = (sku: string) => (String(sku).startsWith('svc-') ? 'ShopViaClone22' : 'Sujan');
   const counts = overview?.counts?.logs;
   const accountSyncs = (overview?.logs || []).filter((l: any) => l.product === 'logs');
   const lastSync = accountSyncs[0];
@@ -397,7 +401,7 @@ export const BuyAccounts: React.FC = () => {
         </div>
         <p className="mt-0.5 text-[10px] text-slate-400">
           {below ? (
-            <span className="font-semibold text-rose-500">Below Sujan cost</span>
+            <span className="font-semibold text-rose-500">Below cost</span>
           ) : custom ? (
             <>
               Your price ·{' '}
@@ -448,7 +452,7 @@ export const BuyAccounts: React.FC = () => {
       label: 'Markup',
       icon: Percent,
       value: s ? `${Number(s.logs_markup)}%` : '…',
-      sub: 'Added to Sujan cost',
+      sub: 'Added to supplier cost',
     },
     {
       label: 'Last sync',
@@ -488,14 +492,14 @@ export const BuyAccounts: React.FC = () => {
               </span>
             </h1>
             <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-              Social media accounts supplied by the Sujan Department reseller API. Credentials are delivered to users instantly.
+              Social media accounts supplied by Sujan Department and ShopViaClone22. Credentials are delivered to users instantly.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
             <button type="button" onClick={checkBalance} disabled={balLoading || !savedKey} className={btnGhost}>
               <Wallet className="h-4 w-4" /> {balLoading ? 'Checking…' : 'Check balance'}
             </button>
-            <button type="button" onClick={runSync} disabled={syncing || !savedKey} className={btnPrimary}>
+            <button type="button" onClick={runSync} disabled={syncing || !anyKey} className={btnPrimary}>
               <RefreshCw className={`h-4 w-4 ${syncing ? 'animate-spin' : ''}`} /> {syncing ? 'Syncing…' : 'Sync products'}
             </button>
             <a
@@ -664,7 +668,7 @@ export const BuyAccounts: React.FC = () => {
           </div>
           {accountSyncs.length === 0 ? (
             <p className="rounded-xl bg-slate-50 p-4 text-xs text-slate-500 dark:bg-white/5 dark:text-slate-400">
-              No syncs yet. Save your key, then click <strong>Sync products</strong> to import Sujan’s catalog.
+              No syncs yet. Save a supplier key, then click <strong>Sync products</strong> to import the catalog.
             </p>
           ) : (
             <div className="space-y-2">
@@ -686,6 +690,11 @@ export const BuyAccounts: React.FC = () => {
             </div>
           )}
         </div>
+      </div>
+
+      {/* Second supplier */}
+      <div className="px-4 sm:px-6 lg:px-8">
+        <ShopViaCloneCard savedKey={svcKey} rate={Number(s?.svc_rate || 0)} notify={notify} onSaved={loadOverview} />
       </div>
 
       {/* Products / orders */}
@@ -737,7 +746,7 @@ export const BuyAccounts: React.FC = () => {
                   <option value="all">All</option>
                   <option value="active">Live</option>
                   <option value="inactive">Disabled</option>
-                  <option value="unavailable">Gone from Sujan</option>
+                  <option value="unavailable">Gone from supplier</option>
                 </>
               )}
             </select>
@@ -765,7 +774,7 @@ export const BuyAccounts: React.FC = () => {
                 <tr className="border-b border-slate-200 text-[10px] uppercase tracking-widest text-slate-500 dark:border-white/5 dark:text-slate-400">
                   {tab === 'products' ? (
                     <>
-                      <th className="py-2 pr-3">Product</th><th className="py-2 pr-3">Category</th><th className="py-2 pr-3">Sujan cost</th>
+                      <th className="py-2 pr-3">Product</th><th className="py-2 pr-3">Category</th><th className="py-2 pr-3">Cost</th>
                       <th className="py-2 pr-3">Sell price</th><th className="py-2 pr-3">Profit</th><th className="py-2 pr-3">Stock</th><th className="py-2 text-right">Enabled</th>
                     </>
                   ) : (
@@ -784,9 +793,9 @@ export const BuyAccounts: React.FC = () => {
                         ? 'Loading…'
                         : tab === 'orders'
                           ? 'No account orders yet.'
-                          : savedKey
-                            ? 'No products yet. Click “Sync products” to import from Sujan Department.'
-                            : 'Add your Sujan Department API key above, then sync products.'}
+                          : anyKey
+                            ? 'No products yet. Click “Sync products” to import from your suppliers.'
+                            : 'Add a supplier API key above, then sync products.'}
                     </td>
                   </tr>
                 )}
@@ -800,6 +809,7 @@ export const BuyAccounts: React.FC = () => {
                           <p className="truncate font-semibold text-slate-900 dark:text-white" title={row.name}>{row.name}</p>
                           <p className="font-mono text-[10px] text-slate-400">
                             {row.sku}
+                            <span className="ml-2 font-sans font-semibold text-slate-500">{supplierOf(row.sku)}</span>
                             {gone && <span className="ml-2 font-sans font-bold uppercase text-rose-500">gone</span>}
                           </p>
                         </td>
@@ -836,7 +846,7 @@ export const BuyAccounts: React.FC = () => {
                             <p className="truncate font-semibold text-slate-900 dark:text-white" title={row.item_name}>{row.item_name}</p>
                             <p className="truncate text-[10px] text-slate-400">
                               qty {row.quantity}
-                              {row.provider_order_id ? ` · Sujan #${row.provider_order_id}` : ''}
+                              {row.provider_order_id ? ` · ${supplierOf(row.sku)} #${row.provider_order_id}` : ''}
                             </p>
                             {row.error && <p className="truncate text-[10px] text-rose-500" title={row.error}>{row.error}</p>}
                           </td>
