@@ -4,8 +4,8 @@ import { Receipt, Search, RefreshCw, Loader2, AlertCircle, CheckCircle2, Undo2, 
 import { adminVtuService } from '../../services/api';
 
 /* Admin → Bill Payments: every airtime / data / electricity / TV / WAEC / betting payment.
-   "Checking" (review) payments had an unclear reply from WhogoPay — check them in the WhogoPay
-   dashboard, then Refund (money back to the user's wallet) or mark Completed. */
+   "Checking" (review) payments had an unclear reply from WhogoPay — press Re-check to ask WhogoPay,
+   or check the WhogoPay dashboard, then Refund (money back to the user's wallet) or mark Completed. */
 
 const naira = (n: number) => `₦${Number(n || 0).toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
 
@@ -72,6 +72,21 @@ export const BillPayments: React.FC = () => {
       load();
     } catch (e: any) {
       setMsg({ tone: 'err', text: e?.response?.data?.error || e?.message || 'Could not update.' });
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  /** Ask WhogoPay for the latest status (completes or refunds automatically when it is final) */
+  const recheck = async (o: any) => {
+    setBusyId(o.id);
+    setMsg(null);
+    try {
+      const res = await adminVtuService.recheck(o.id);
+      setMsg({ tone: 'ok', text: `${o.ref}: ${res.data?.message || 'Checked.'}` });
+      load();
+    } catch (e: any) {
+      setMsg({ tone: 'err', text: e?.response?.data?.error || e?.message || 'Could not check.' });
     } finally {
       setBusyId(null);
     }
@@ -218,6 +233,15 @@ export const BillPayments: React.FC = () => {
                   </div>
                   {['review', 'pending', 'processing'].includes(o.status) && !o.refunded && (
                     <div className="flex gap-1.5">
+                      <button
+                        type="button"
+                        disabled={busyId === o.id}
+                        onClick={() => recheck(o)}
+                        title="Ask WhogoPay for the latest status"
+                        className="inline-flex items-center gap-1 rounded-xl border border-zinc-200 px-3 py-2 text-xs font-bold text-zinc-800 active:scale-95 disabled:opacity-40 dark:border-white/10 dark:text-zinc-200"
+                      >
+                        <RefreshCw className="h-3.5 w-3.5" /> Re-check
+                      </button>
                       <button
                         type="button"
                         disabled={busyId === o.id}

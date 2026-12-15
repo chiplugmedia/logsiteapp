@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { adminService } from '../../services/api';
+import { MakeAdminModal } from '../../components/admin/MakeAdminModal';
 import { AlertCircle, CheckCircle2, Loader2, Search, ShieldCheck, ShieldMinus, ShieldPlus, UserPlus, X } from 'lucide-react';
 
 /**
@@ -39,6 +40,10 @@ export const Admins: React.FC = () => {
   const [find, setFind] = useState('');
   const [results, setResults] = useState<any[]>([]);
   const [finding, setFinding] = useState(false);
+
+  // confirmation popup
+  const [pending, setPending] = useState<{ user: any; mode: 'promote' | 'demote' } | null>(null);
+  const closePopup = useCallback(() => setPending(null), []);
 
   const notify = (type: 'ok' | 'err', text: string) => setFlash({ type, text });
 
@@ -80,11 +85,11 @@ export const Admins: React.FC = () => {
   }, [find]);
 
   const promote = async (u: any) => {
-    if (!window.confirm(`Make ${u.username} (${u.email || 'no email'}) an admin?\n\nThey will have full access to the admin dashboard: users, money, settings and API keys.`)) return;
     setBusy(u.id);
     try {
       const res = await adminService.setAdmin('promote', u.id);
       notify('ok', res.data?.message || 'Admin added.');
+      setPending(null);
       setFind('');
       setResults([]);
       load();
@@ -96,11 +101,11 @@ export const Admins: React.FC = () => {
   };
 
   const demote = async (u: any) => {
-    if (!window.confirm(`Remove admin access from ${u.username}?\n\nThey become a normal user and are signed out.`)) return;
     setBusy(u.id);
     try {
       const res = await adminService.setAdmin('demote', u.id);
       notify('ok', res.data?.message || 'Admin removed.');
+      setPending(null);
       load();
     } catch (e: any) {
       notify('err', e.message || 'Could not remove this admin.');
@@ -111,6 +116,13 @@ export const Admins: React.FC = () => {
 
   return (
     <div className="space-y-6 px-4 pb-10 pt-4 sm:px-6 sm:pt-6 lg:px-8">
+      <MakeAdminModal
+        user={pending?.user || null}
+        mode={pending?.mode || 'promote'}
+        busy={!!pending && busy === pending.user.id}
+        onClose={closePopup}
+        onConfirm={() => pending && (pending.mode === 'promote' ? promote(pending.user) : demote(pending.user))}
+      />
       <div>
         <ol className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
           <li><Link to="/admin">Dashboard</Link></li>
@@ -180,7 +192,7 @@ export const Admins: React.FC = () => {
                     </p>
                     {banned && <p className="text-[11px] font-bold text-rose-500">Banned: unban first</p>}
                   </div>
-                  <button type="button" onClick={() => promote(u)} disabled={busy === u.id || banned} className={btnPrimary}>
+                  <button type="button" onClick={() => setPending({ user: u, mode: 'promote' })} disabled={busy === u.id || banned} className={btnPrimary}>
                     {busy === u.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldPlus className="h-4 w-4" />} Make admin
                   </button>
                 </div>
@@ -226,7 +238,7 @@ export const Admins: React.FC = () => {
                       </p>
                     </div>
                     {!isMe && (
-                      <button type="button" onClick={() => demote(u)} disabled={busy === u.id} className={btnDanger}>
+                      <button type="button" onClick={() => setPending({ user: u, mode: 'demote' })} disabled={busy === u.id} className={btnDanger}>
                         {busy === u.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ShieldMinus className="h-3.5 w-3.5" />} Remove admin
                       </button>
                     )}

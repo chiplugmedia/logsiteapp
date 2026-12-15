@@ -355,7 +355,6 @@ export const VtuPriceList: React.FC = () => {
   const [edit, setEdit] = useState<Item | 'new' | null>(null);
   const [bulk, setBulk] = useState(false);
   const [confirmDel, setConfirmDel] = useState<number | null>(null);
-  const [iuc, setIuc] = useState('');
 
   const load = useCallback(async () => {
     setRows(null);
@@ -424,9 +423,8 @@ export const VtuPriceList: React.FC = () => {
     setBusy('import');
     setMsg(null);
     try {
-      const res = await adminVtuService.importCable(cablePlansFor.code, iuc);
+      const res = await adminVtuService.importCable(cablePlansFor.code, '');
       setMsg({ tone: 'ok', text: res.data?.message || 'Imported.' });
-      setIuc('');
       load();
     } catch (e) {
       setMsg({ tone: 'err', text: errText(e, 'Could not read bouquets for that card.') });
@@ -578,15 +576,13 @@ export const VtuPriceList: React.FC = () => {
       )}
 
       {kind === 'cable_plan' && (
-        <div className="mx-4 mb-4 flex flex-wrap items-end gap-2 rounded-2xl bg-zinc-50 p-3 dark:bg-white/[0.03] sm:mx-6">
-          <label className="min-w-[12rem] flex-1">
-            <span className={labelCls}>Import bouquets with a smartcard</span>
-            <input value={iuc} onChange={(e) => setIuc(e.target.value)} inputMode="numeric" placeholder={`Any working ${cablePlansFor?.name} IUC number`} className={inputCls} />
-          </label>
-          <button type="button" onClick={importCable} disabled={!!busy || !/^\d{6,15}$/.test(iuc.replace(/\D/g, ''))} className={btnDark}>
-            {busy === 'import' ? <Loader2 className="h-4 w-4 animate-spin" /> : <DownloadCloud className="h-4 w-4" />} Import
+        <div className="mx-4 mb-4 flex flex-wrap items-center gap-2 rounded-2xl bg-zinc-50 p-3 dark:bg-white/[0.03] sm:mx-6">
+          <p className="min-w-[12rem] flex-1 text-[11px] text-zinc-500 dark:text-zinc-400">
+            Bouquets come from WhogoPay’s catalogue. New bouquets are added with a starting price; your prices are kept.
+          </p>
+          <button type="button" onClick={importCable} disabled={!!busy} className={btnDark}>
+            {busy === 'import' ? <Loader2 className="h-4 w-4 animate-spin" /> : <DownloadCloud className="h-4 w-4" />} Refresh bouquets
           </button>
-          <p className="w-full text-[11px] text-zinc-500 dark:text-zinc-400">WhogoPay only lists bouquets after a card is checked. New bouquets are added with a starting price; your prices are kept.</p>
         </div>
       )}
 

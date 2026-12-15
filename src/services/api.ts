@@ -339,10 +339,21 @@ export const vtuService = {
 };
 export const adminVtuService = {
   get: (params?: { status?: string; type?: string; search?: string; page?: number }) => api.get('/admin/vtu', { params }),
-  save: (data: { apiKey?: string; accountEmail?: string; enabled?: boolean; markups?: Record<string, number>; clearApiKey?: boolean }) =>
+  save: (data: {
+    apiKey?: string;
+    appId?: string;
+    businessName?: string;
+    accountEmail?: string;
+    signingSecret?: string;
+    webhookKey?: string;
+    enabled?: boolean;
+    markups?: Record<string, number>;
+    clearApiKey?: boolean;
+  }) =>
     api.post('/admin/vtu', { action: 'save', ...data }),
   test: () => api.post('/admin/vtu', { action: 'test' }, { timeout: 60000 }),
   resolve: (id: number, resolution: 'refund' | 'complete') => api.post('/admin/vtu', { action: 'resolve', id, resolution }),
+  recheck: (id: number) => api.post('/admin/vtu', { action: 'recheck', id }, { timeout: 60000 }),
   // price list
   items: (kind: VtuItemKind, parent?: string) => api.get('/admin/vtu/items', { params: { kind, parent } }),
   saveItem: (data: Record<string, any>) => api.post('/admin/vtu/items', { action: 'save', ...data }),
