@@ -4,7 +4,7 @@ import { Ban, Eye, EyeOff, KeyRound, Plug, RefreshCw, Save, Wallet } from 'lucid
 
 /**
  * Admin → Buy Accounts: the second supplier, ShopViaClone22 (shopviaclone22.com/api).
- * Its prices are in its own currency, so the admin sets how many naira one unit is worth;
+ * Its prices are in US dollars, so the admin sets how many naira $1 is worth;
  * sync converts with that rate, then adds the same markup % as Sujan products.
  */
 
@@ -65,7 +65,13 @@ export const ShopViaCloneCard: React.FC<Props> = ({ savedKey, rate, notify, onSa
       await onSaved();
       if (typed) checkBalance();
     } catch (e: any) {
-      notify('err', e.message || 'Failed to save.');
+      // An older backend ignores the ShopViaClone22 fields and answers "Nothing to save."
+      notify(
+        'err',
+        /nothing to save/i.test(e.message || '')
+          ? 'The server is still running the old backend, which does not know ShopViaClone22 yet. Rebuild and restart the backend, then save again.'
+          : e.message || 'Failed to save.'
+      );
     } finally {
       setSaving(false);
     }
@@ -134,7 +140,7 @@ export const ShopViaCloneCard: React.FC<Props> = ({ savedKey, rate, notify, onSa
             : balance
               ? balance.error
                 ? `Error: ${balance.error}`
-                : `Balance ${Number(balance.value).toLocaleString('en-US', { maximumFractionDigits: 2 })}`
+                : `Balance $${Number(balance.value).toLocaleString('en-US', { maximumFractionDigits: 2 })}`
               : 'Check balance'}
         </button>
       </div>
@@ -175,22 +181,21 @@ export const ShopViaCloneCard: React.FC<Props> = ({ savedKey, rate, notify, onSa
           </div>
         </div>
         <div>
-          <label className={label}>₦ per 1 unit of their price</label>
+          <label className={label}>₦ per $1 (USD rate)</label>
           <input
             type="number"
             min={0}
             step="any"
             className={input}
             value={rateInput}
-            placeholder="e.g. 0.065"
+            placeholder="e.g. 1600"
             onChange={(e) => setRateInput(e.target.value)}
           />
         </div>
       </div>
       <p className="-mt-2 text-xs text-slate-500 dark:text-slate-400">
-        ShopViaClone22 prices are in their own currency (check their site: VND, USD, …). Enter how many naira one unit is worth: for VND
-        about 0.06, for USD about 1,500. Cost = their price × this rate, then your markup % is added. Products are not imported while
-        the rate is empty.
+        ShopViaClone22 prices are in US dollars. Enter how many naira $1 is worth. Cost = USD price × this rate, then your markup % is
+        added. Update it when the dollar rate changes, then sync. Products are not imported while the rate is empty.
       </p>
 
       <div className="rounded-xl border border-dashed border-slate-300 p-3 dark:border-white/15">
