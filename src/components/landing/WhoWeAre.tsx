@@ -122,7 +122,7 @@ export const WhoWeAre: React.FC = () => {
         {/* ============ RIGHT: animated photo ============ */}
         <div className="relative order-1 mx-auto w-full max-w-[440px] lg:order-2">
           <div {...rise(120)}>
-            <div className="wa-stage relative aspect-[4/5]">
+            <div className="wa-stage relative aspect-[1920/2050]">
               {/* orbit rings */}
               <div className="wa-ring pointer-events-none absolute -inset-6 rounded-[44px] border border-dashed border-black/15 dark:border-white/15" />
               <div className="wa-ring-rev pointer-events-none absolute -inset-12 hidden rounded-[56px] border border-black/[0.06] dark:border-white/[0.06] sm:block" />
@@ -135,7 +135,7 @@ export const WhoWeAre: React.FC = () => {
                     alt={`Happy ${site} customer holding a phone and giving a thumbs up`}
                     loading="lazy"
                     draggable={false}
-                    className="wa-photo h-full w-full object-cover object-top"
+                    className="h-full w-full object-contain"
                   />
                   {/* sheen sweep + bottom fade */}
                   <span className="wa-sheen pointer-events-none absolute inset-0" />
