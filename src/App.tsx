@@ -4,6 +4,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { SessionTimeoutProvider } from './context/SessionTimeoutContext';
 import { Preloader } from './components/common/Preloader';
+import { RouteSeo } from './components/common/RouteSeo';
 import { OfflineNotice } from './components/common/OfflineNotice';
 import { InstallPrompt } from './components/common/InstallPrompt';
 import { ProtectedRoute } from './components/ProtectedRoute';
@@ -96,6 +97,7 @@ export const App: React.FC = () => {
         <AuthProvider>
           <AppSessionTimeoutWrapper>
             <Preloader />
+            <RouteSeo />
             <OfflineNotice />
             <InstallPrompt />
             <Routes>
